@@ -1,32 +1,32 @@
+
 services:
   - type: web
-    name: warrantyvault-api
+    name: warrantyvault
     runtime: node
-    rootDir: server
-    buildCommand: npm install
-    startCommand: npm start
+    buildCommand: npm run install:all && npm run build
+    startCommand: node server.js
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
         value: production
-      - key: PORT
-        value: 5000
       - key: MONGODB_URI
         sync: false
       - key: JWT_SECRET
         generateValue: true
-      - key: CORS_ORIGIN
-        sync: false
-      - key: CLIENT_URL
-        sync: false
+      - key: PORT
+        value: 5000
       - key: COOKIE_SECURE
         value: "true"
+      - key: COOKIE_SAMESITE
+        value: lax
       - key: SEED_SAMPLES
         value: "false"
       - key: SHOW_RESET_LINK
         value: "false"
       - key: REMINDERS_ENABLED
         value: "true"
+      - key: CLIENT_URL
+        sync: false
       - key: SMTP_HOST
         sync: false
       - key: SMTP_PORT
