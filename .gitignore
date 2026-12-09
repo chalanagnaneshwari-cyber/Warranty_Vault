@@ -15,3 +15,11 @@ server/.env.*
 # Uploaded files
 server/uploads/*
 !server/uploads/.gitkeep
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+server/.env
+server/.env.*
+!server/.env.example
