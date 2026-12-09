@@ -22,7 +22,7 @@ services:
       - key: COOKIE_SECURE
         value: "true"
       - key: SEED_SAMPLES
-        value: "true"
+        value: "false"
       - key: SHOW_RESET_LINK
         value: "false"
       - key: REMINDERS_ENABLED
