@@ -28,22 +28,18 @@ git clone https://github.com/chalanagnaneshwari-cyber/Warranty_Vault.git
 cd Warranty_Vault
 ```
 
-Install dependencies and configure the environment variables as described in the project documentation.
-
-Run the backend:
+Install all dependencies:
 
 ```bash
-cd server
-npm install
-npm run dev
+npm run install:all
 ```
 
-Run the frontend in another terminal:
+Configure the environment variables using the provided example files and project documentation.
+
+Run the application:
 
 ```bash
-cd client
-npm install
-npm run dev
+npm run dev:all
 ```
 
 Open `http://localhost:5173` in your browser.
