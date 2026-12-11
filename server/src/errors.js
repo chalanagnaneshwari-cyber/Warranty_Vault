@@ -45,6 +45,11 @@ export function errorHandler(error, req, res, next) {
     return;
   }
 
+  if (typeof error.message === 'string' && error.message.startsWith('CORS blocked')) {
+    res.status(403).json({ error: 'Request blocked by CORS policy.' });
+    return;
+  }
+
   console.error('[error]', error);
   res.status(500).json({ error: 'Something went wrong on the server.' });
 }

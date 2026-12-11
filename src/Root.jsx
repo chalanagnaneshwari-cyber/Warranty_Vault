@@ -8,6 +8,7 @@ import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx';
 import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
+import AdminPage from './pages/AdminPage.jsx';
 
 function Splash() {
   return (
@@ -32,6 +33,12 @@ export default function Root() {
   // Reset links must work even if someone is already signed in.
   if (location.pathname === '/reset-password') {
     return <ResetPasswordPage />;
+  }
+
+  // Hidden admin portal: works signed out (admin login) and is separate from
+  // the user-facing vault/provider tree.
+  if (location.pathname === '/admin') {
+    return <AdminPage />;
   }
 
   if (!user) {

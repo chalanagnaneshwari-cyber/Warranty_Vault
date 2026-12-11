@@ -10,6 +10,8 @@ import { connectDB, disconnectDB } from './db.js';
 import authRouter from './routes/auth.js';
 import productsRouter from './routes/products.js';
 import uploadsRouter from './routes/uploads.js';
+import adminRouter from './routes/admin.js';
+import { ensureAdminAccount } from './adminBootstrap.js';
 import { requireAuth } from './middleware/auth.js';
 import { UPLOAD_DIR } from './uploads.js';
 import { errorHandler, notFound } from './errors.js';
@@ -28,15 +30,28 @@ if (process.env.NODE_ENV === 'production') {
   app.set('trust proxy', 1);
 }
 
-const allowedOrigins = process.env.CORS_ORIGIN
+const envOrigins = process.env.CORS_ORIGIN
   ? process.env.CORS_ORIGIN.split(',').map((origin) => origin.trim()).filter(Boolean)
-  : true;
+  : [];
+const allowedOrigins = envOrigins.length ? envOrigins : true;
+
+function isDevLoopback(origin) {
+  if (process.env.NODE_ENV === 'production') return false;
+  try {
+    const { hostname } = new URL(origin);
+    return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1';
+  } catch {
+    return false;
+  }
+}
 
 const corsOptions = {
   origin(origin, callback) {
     // Allow server-to-server/tools and same-origin requests with no Origin header.
     if (!origin || allowedOrigins === true) return callback(null, true);
     if (allowedOrigins.includes(origin)) return callback(null, true);
+    // Local development can be opened as localhost or 127.0.0.1.
+    if (isDevLoopback(origin)) return callback(null, true);
     return callback(new Error(`CORS blocked for origin: ${origin}`));
   },
   credentials: true,
@@ -67,6 +82,7 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/auth', authRouter);
 app.use('/api/products', productsRouter);
 app.use('/api/uploads', uploadsRouter);
+app.use('/api/admin', adminRouter);
 
 // In production, Express also serves the built React app from /dist.
 const distDir = path.join(projectRoot, 'dist');
@@ -86,6 +102,7 @@ app.use(errorHandler);
 
 async function start() {
   await connectDB(MONGODB_URI);
+  await ensureAdminAccount();
 
   const server = app.listen(PORT, () => {
     console.log(`[server] WarrantyVault API listening on http://localhost:${PORT}`);

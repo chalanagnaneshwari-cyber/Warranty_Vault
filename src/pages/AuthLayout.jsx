@@ -19,12 +19,18 @@ function Brand() {
 }
 
 export default function AuthLayout({
-  title, subtitle, children, footer,
+  title, subtitle, children, footer, onBrandDoubleClick,
 }) {
   return (
     <div className="auth-shell">
       <aside className="auth-aside">
-        <Link to="/" className="auth-brand" aria-label="WarrantyVault home">
+        <Link
+          to="/"
+          className="auth-brand"
+          aria-label="WarrantyVault home"
+          onClick={onBrandDoubleClick ? (event) => event.preventDefault() : undefined}
+          onDoubleClick={onBrandDoubleClick}
+        >
           <Brand />
         </Link>
 
@@ -66,7 +72,7 @@ export default function AuthLayout({
 
       <main className="auth-main">
         <div className="auth-card">
-          <div className="auth-mobile-brand"><Brand /></div>
+          <div className="auth-mobile-brand" onDoubleClick={onBrandDoubleClick}><Brand /></div>
           <h1>{title}</h1>
           <p className="auth-subtitle">{subtitle}</p>
           {children}

@@ -1,4 +1,4 @@
-import { CATEGORIES, WARRANTY_UNITS } from './models/Product.js';
+import { CATEGORIES, WARRANTY_UNITS, SERVICE_TYPES } from './models/Product.js';
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -108,6 +108,48 @@ export function validateProductInput(body = {}, { partial = false } = {}) {
   }
 
   if (has('isSample')) data.isSample = Boolean(body.isSample);
+
+  return { data, errors, valid: Object.keys(errors).length === 0 };
+}
+
+export function validateServiceInput(body = {}, { partial = false } = {}) {
+  const errors = {};
+  const data = {};
+  const has = (key) => Object.prototype.hasOwnProperty.call(body, key);
+  const want = (key) => !partial || has(key);
+
+  if (want('type')) {
+    if (!SERVICE_TYPES.includes(body.type)) errors.type = 'Choose a valid service type.';
+    else data.type = body.type;
+  }
+
+  if (want('date')) {
+    if (!isRealDate(body.date)) errors.date = 'Choose a valid service date.';
+    else if (new Date(`${body.date}T23:59:59`).getTime() > Date.now() + 86_400_000) errors.date = 'Service date cannot be in the future.';
+    else data.date = body.date;
+  }
+
+  if (want('cost')) {
+    if (body.cost === null || body.cost === undefined || body.cost === '') {
+      data.cost = null;
+    } else {
+      const value = Number(body.cost);
+      if (!Number.isFinite(value) || value < 0) errors.cost = 'Service cost must be zero or more.';
+      else data.cost = value;
+    }
+  }
+
+  if (want('technician')) {
+    const technician = typeof body.technician === 'string' ? body.technician.trim() : '';
+    if (technician.length > 120) errors.technician = 'Technician name is too long.';
+    else data.technician = technician;
+  }
+
+  if (want('notes')) {
+    const notes = typeof body.notes === 'string' ? body.notes.trim() : '';
+    if (notes.length > 2000) errors.notes = 'Notes are too long.';
+    else data.notes = notes;
+  }
 
   return { data, errors, valid: Object.keys(errors).length === 0 };
 }

@@ -11,6 +11,43 @@ export const CATEGORIES = [
 ];
 
 export const WARRANTY_UNITS = ['days', 'months', 'years'];
+export const SERVICE_TYPES = ['repair', 'service', 'inspection', 'replacement', 'other'];
+
+const serviceRecordSchema = new mongoose.Schema(
+  {
+    type: {
+      type: String,
+      enum: SERVICE_TYPES,
+      default: 'service',
+    },
+    date: {
+      type: String,
+      required: [true, 'Service date is required.'],
+      match: [/^\d{4}-\d{2}-\d{2}$/, 'Service date must be in YYYY-MM-DD format.'],
+    },
+    cost: {
+      type: Number,
+      default: null,
+      min: [0, 'Service cost cannot be negative.'],
+    },
+    technician: {
+      type: String,
+      trim: true,
+      default: '',
+      maxlength: [120, 'Technician name is too long.'],
+    },
+    notes: {
+      type: String,
+      trim: true,
+      default: '',
+      maxlength: [2000, 'Service notes are too long.'],
+    },
+  },
+  {
+    _id: true,
+    timestamps: true,
+  },
+);
 
 const productSchema = new mongoose.Schema(
   {
@@ -81,6 +118,10 @@ const productSchema = new mongoose.Schema(
     // Reminder days that have already been emailed (e.g. [9, 2]).
     reminderSentDays: {
       type: [Number],
+      default: [],
+    },
+    serviceHistory: {
+      type: [serviceRecordSchema],
       default: [],
     },
   },

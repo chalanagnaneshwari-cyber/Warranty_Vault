@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 import { Product } from '../models/Product.js';
 import { AppError, asyncHandler } from '../errors.js';
 import { requireAuth } from '../middleware/auth.js';
-import { validateProductInput } from '../validateProduct.js';
+import { validateProductInput, validateServiceInput } from '../validateProduct.js';
 import { removeUpload } from '../uploads.js';
 
 const router = Router();
@@ -98,6 +98,55 @@ router.delete('/:id', asyncHandler(async (req, res) => {
   if (!product) throw new AppError(404, 'Product not found.');
   await removeUpload(product.bill);
   res.json({ deleted: 1, id: product.id });
+}));
+
+// --- Service history ---
+
+// POST /api/products/:id/service-history
+router.post('/:id/service-history', asyncHandler(async (req, res) => {
+  assertObjectId(req.params.id);
+  const product = await Product.findOne({ _id: req.params.id, owner: req.user._id });
+  if (!product) throw new AppError(404, 'Product not found.');
+
+  const { data, errors, valid } = validateServiceInput(req.body);
+  if (!valid) throw new AppError(422, 'Please check the service details.', errors);
+
+  product.serviceHistory.push(data);
+  await product.save();
+  res.status(201).json(product);
+}));
+
+// PUT /api/products/:id/service-history/:recordId
+router.put('/:id/service-history/:recordId', asyncHandler(async (req, res) => {
+  assertObjectId(req.params.id);
+  assertObjectId(req.params.recordId);
+  const product = await Product.findOne({ _id: req.params.id, owner: req.user._id });
+  if (!product) throw new AppError(404, 'Product not found.');
+
+  const record = product.serviceHistory.id(req.params.recordId);
+  if (!record) throw new AppError(404, 'Service record not found.');
+
+  const { data, errors, valid } = validateServiceInput(req.body, { partial: true });
+  if (!valid) throw new AppError(422, 'Please check the service details.', errors);
+
+  Object.assign(record, data);
+  await product.save();
+  res.json(product);
+}));
+
+// DELETE /api/products/:id/service-history/:recordId
+router.delete('/:id/service-history/:recordId', asyncHandler(async (req, res) => {
+  assertObjectId(req.params.id);
+  assertObjectId(req.params.recordId);
+  const product = await Product.findOne({ _id: req.params.id, owner: req.user._id });
+  if (!product) throw new AppError(404, 'Product not found.');
+
+  const record = product.serviceHistory.id(req.params.recordId);
+  if (!record) throw new AppError(404, 'Service record not found.');
+
+  record.deleteOne();
+  await product.save();
+  res.json(product);
 }));
 
 export default router;

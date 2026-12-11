@@ -119,6 +119,30 @@ export function WarrantyProvider({ children }) {
     },
   ), [runMutation]);
 
+  const addServiceRecord = useCallback((productId, record) => runMutation(
+    () => api.addServiceRecord(productId, record),
+    {
+      success: 'Service record added.',
+      apply: (updated) => setProducts((current) => current.map((p) => (p.id === productId ? updated : p))),
+    },
+  ), [runMutation]);
+
+  const updateServiceRecord = useCallback((productId, recordId, changes) => runMutation(
+    () => api.updateServiceRecord(productId, recordId, changes),
+    {
+      success: 'Service record updated.',
+      apply: (updated) => setProducts((current) => current.map((p) => (p.id === productId ? updated : p))),
+    },
+  ), [runMutation]);
+
+  const deleteServiceRecord = useCallback((productId, recordId) => runMutation(
+    () => api.deleteServiceRecord(productId, recordId),
+    {
+      success: 'Service record deleted.',
+      apply: (updated) => setProducts((current) => current.map((p) => (p.id === productId ? updated : p))),
+    },
+  ), [runMutation]);
+
   const value = useMemo(() => ({
     items,
     stats,
@@ -133,6 +157,9 @@ export function WarrantyProvider({ children }) {
     deleteProduct,
     removeSamples,
     clearAll,
+    addServiceRecord,
+    updateServiceRecord,
+    deleteServiceRecord,
   }), [
     items,
     stats,
@@ -147,6 +174,9 @@ export function WarrantyProvider({ children }) {
     deleteProduct,
     removeSamples,
     clearAll,
+    addServiceRecord,
+    updateServiceRecord,
+    deleteServiceRecord,
   ]);
 
   return <WarrantyContext.Provider value={value}>{children}</WarrantyContext.Provider>;

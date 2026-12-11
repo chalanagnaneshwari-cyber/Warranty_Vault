@@ -6,36 +6,58 @@ services:
     buildCommand: npm run install:all && npm run build
     startCommand: node server.js
     healthCheckPath: /api/health
+
     envVars:
       - key: NODE_ENV
         value: production
+
       - key: MONGODB_URI
         sync: false
+
       - key: JWT_SECRET
         generateValue: true
+
       - key: PORT
         value: 5000
-      - key: COOKIE_SECURE
-        value: "true"
-      - key: COOKIE_SAMESITE
-        value: lax
-      - key: SEED_SAMPLES
-        value: "false"
-      - key: SHOW_RESET_LINK
-        value: "false"
-      - key: REMINDERS_ENABLED
-        value: "true"
+
       - key: CLIENT_URL
         sync: false
+
+      - key: COOKIE_SECURE
+        value: "true"
+
+      - key: COOKIE_SAMESITE
+        value: lax
+
+      - key: SEED_SAMPLES
+        value: "false"
+
+      - key: SHOW_RESET_LINK
+        value: "false"
+
+      - key: REMINDERS_ENABLED
+        value: "true"
+
+      - key: ADMIN_EMAIL
+        sync: false
+
+      - key: ADMIN_PASSWORD
+        sync: false
+
       - key: SMTP_HOST
         sync: false
+
       - key: SMTP_PORT
         sync: false
+
       - key: SMTP_SECURE
         sync: false
+
       - key: SMTP_USER
         sync: false
+
       - key: SMTP_PASS
         sync: false
+
       - key: SMTP_FROM
         sync: false

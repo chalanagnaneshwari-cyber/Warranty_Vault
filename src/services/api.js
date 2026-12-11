@@ -5,6 +5,13 @@
  */
 const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 
+/** Resolve a stored file path (e.g. "/uploads/x.jpg") against the API origin. */
+export function fileUrl(path) {
+  if (!path) return '';
+  if (/^(https?:|data:|blob:)/i.test(path)) return path;
+  return `${API_BASE}${path.startsWith('/') ? '' : '/'}${path}`;
+}
+
 function notifyUnauthorized(status) {
   if (status === 401 && typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('wv:unauthorized'));
@@ -98,8 +105,38 @@ export const api = {
   deleteSamples: () => request('/api/products/samples', { method: 'DELETE' }),
   deleteAll: () => request('/api/products', { method: 'DELETE' }),
 
+  // Service history
+  addServiceRecord: (productId, record) => request(`/api/products/${productId}/service-history`, { method: 'POST', body: record }),
+  updateServiceRecord: (productId, recordId, changes) => request(`/api/products/${productId}/service-history/${recordId}`, { method: 'PUT', body: changes }),
+  deleteServiceRecord: (productId, recordId) => request(`/api/products/${productId}/service-history/${recordId}`, { method: 'DELETE' }),
+
   // Files
   uploadBill,
+};
+
+/**
+ * Hidden admin portal API. Uses the same HTTP-only cookie but every endpoint
+ * is guarded by the server's requireAdmin middleware.
+ */
+export const adminApi = {
+  login: (payload) => request('/api/admin/login', { method: 'POST', body: payload }),
+  logout: () => request('/api/admin/logout', { method: 'POST' }),
+  session: () => request('/api/admin/session'),
+  stats: () => request('/api/admin/stats'),
+  listUsers: (search = '') => request(`/api/admin/users${search ? `?search=${encodeURIComponent(search)}` : ''}`),
+  createUser: (payload) => request('/api/admin/users', { method: 'POST', body: payload }),
+  updateUser: (id, changes) => request(`/api/admin/users/${id}`, { method: 'PATCH', body: changes }),
+  resetUserPassword: (id, password) => request(`/api/admin/users/${id}/reset-password`, { method: 'POST', body: { password } }),
+  deleteUser: (id) => request(`/api/admin/users/${id}`, { method: 'DELETE' }),
+  listProducts: ({ search = '', status = 'all' } = {}) => {
+    const params = new URLSearchParams();
+    if (search) params.set('search', search);
+    if (status && status !== 'all') params.set('status', status);
+    const query = params.toString();
+    return request(`/api/admin/products${query ? `?${query}` : ''}`);
+  },
+  deleteProduct: (id) => request(`/api/admin/products/${id}`, { method: 'DELETE' }),
+  activity: () => request('/api/admin/activity'),
 };
 
 export default api;

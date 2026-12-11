@@ -15,6 +15,12 @@ export default function LoginPage() {
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  // Hidden admin entry point: double-click the WarrantyVault logo.
+  const openAdminPortal = (event) => {
+    event.preventDefault();
+    navigate('/admin');
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     const nextErrors = {};
@@ -42,6 +48,7 @@ export default function LoginPage() {
     <AuthLayout
       title="Welcome back"
       subtitle="Sign in to open your warranty vault."
+      onBrandDoubleClick={openAdminPortal}
       footer={(
         <span>
           New to WarrantyVault?

@@ -23,6 +23,8 @@
 - Search/filter/sort products
 - Expiry status: valid / expiring soon / expired
 - Email reminder before warranty expiry (includes 1 week + 2 days / 9 days)
+- Hidden admin portal: double-click the login logo, manage users (roles, suspension,
+  password resets, deletion), all products, and an audit log of admin actions
 
 ### Non-functional
 - Secure auth (hashed passwords, HTTP-only JWT cookie)
@@ -39,6 +41,8 @@
 5. **Expiry Tracking** → system calculates expiry and marks soon/expired
 6. **Reminder** → backend checks due warranties and sends Gmail reminder (SMTP/App Password)
 7. **Claim support** → user opens product and views/downloads bill before expiry
+8. **Administration** → double-click the login logo → admin signs in → manages users,
+   products and the audit trail (role-based, guarded API)
 
 ## 6. Tech Stack
 - **Frontend:** React.js (Vite), React Router, Recharts

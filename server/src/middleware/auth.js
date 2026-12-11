@@ -46,6 +46,23 @@ export const requireAuth = asyncHandler(async (req, _res, next) => {
   next();
 });
 
+/** Protects the hidden admin API. Requires a signed-in admin account. */
+export const requireAdmin = asyncHandler(async (req, _res, next) => {
+  const user = await resolveUser(req);
+  if (!user) throw new AppError(401, 'Admin sign-in required.');
+  if (user.role !== 'admin') {
+    throw new AppError(403, 'This account does not have admin access.');
+  }
+  req.user = user;
+  next();
+});
+
+/** Issues the HTTP-only session cookie for a user (used by auth + admin login). */
+export function setAuthCookie(res, user) {
+  const maxAge = 7 * 24 * 60 * 60 * 1000;
+  res.cookie(AUTH_COOKIE, signAuthToken(user), authCookieOptions(maxAge));
+}
+
 /** Returns the signed-in user, or null when there is no valid session. */
 export async function resolveUser(req) {
   const header = req.headers.authorization || '';
@@ -63,6 +80,9 @@ export async function resolveUser(req) {
 
   const user = await User.findById(payload.sub);
   if (!user) return null;
+
+  // Suspending an account immediately invalidates its existing sessions.
+  if (user.status === 'suspended') return null;
 
   if ((payload.ver || 0) !== (user.tokenVersion || 0)) return null;
 

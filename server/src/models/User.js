@@ -22,6 +22,24 @@ const userSchema = new mongoose.Schema(
       required: true,
       select: false,
     },
+    // Access level. Only admins can open the hidden /admin portal.
+    role: {
+      type: String,
+      enum: ['user', 'admin'],
+      default: 'user',
+      index: true,
+    },
+    // Suspended accounts keep their data but cannot sign in.
+    status: {
+      type: String,
+      enum: ['active', 'suspended'],
+      default: 'active',
+      index: true,
+    },
+    lastLoginAt: {
+      type: Date,
+      default: null,
+    },
     // Incremented when the password changes so old JWTs stop working.
     tokenVersion: {
       type: Number,

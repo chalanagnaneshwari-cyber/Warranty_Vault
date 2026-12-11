@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { FileImage, ImagePlus, LoaderCircle, Save, X } from 'lucide-react';
 import { useWarranty } from '../context/WarrantyContext.jsx';
-import { api } from '../services/api.js';
+import { api, fileUrl } from '../services/api.js';
 import { CATEGORIES } from '../utils/categories.jsx';
 import { todayISO } from '../utils/dates.js';
 import { dataUrlToBlob, fileToDataUrl } from '../utils/image.js';
@@ -230,7 +230,7 @@ export default function ProductFormModal({ product, onClose }) {
               />
               {form.bill ? (
                 <div className="bill-upload has-image">
-                  <img src={form.bill} alt="Selected bill preview" />
+                  <img src={fileUrl(form.bill)} alt="Selected bill preview" />
                   <div className="bill-upload-info">
                     <strong><FileImage size={16} /> Bill attached</strong>
                     <span>Stored on your WarrantyVault server.</span>

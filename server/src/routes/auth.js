@@ -125,6 +125,13 @@ router.post('/login', authLimiter, asyncHandler(async (req, res) => {
   const valid = await user.verifyPassword(password);
   if (!valid) throw new AppError(401, 'Invalid email or password.');
 
+  if (user.status === 'suspended') {
+    throw new AppError(403, 'This account has been suspended. Contact the administrator.');
+  }
+
+  user.lastLoginAt = new Date();
+  await user.save();
+
   setAuthCookie(res, user);
   res.json({ user });
 }));
