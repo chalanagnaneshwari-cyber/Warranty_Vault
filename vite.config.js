@@ -1,19 +1,47 @@
+
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      includeAssets: ['favicon.ico'],
+      manifest: {
+        name: 'Warranty Vault',
+        short_name: 'Warranty Vault',
+        description: 'Manage all your product warranties in one place.',
+        theme_color: '#111827',
+        background_color: '#111827',
+        display: 'standalone',
+        orientation: 'portrait',
+        start_url: '/',
+        icons: [
+          {
+            src: '/pwa-192x192.png',
+            sizes: '192x192',
+            type: 'image/png'
+          },
+          {
+            src: '/pwa-512x512.png',
+            sizes: '512x512',
+            type: 'image/png'
+          }
+        ]
+      }
+    })
+  ],
   server: {
     host: true,
     port: 5173,
-    // Forward API and uploaded bill images to the Express server.
     proxy: {
       '/api': { target: 'http://localhost:5000', changeOrigin: true },
-      '/uploads': { target: 'http://localhost:5000', changeOrigin: true },
-    },
+      '/uploads': { target: 'http://localhost:5000', changeOrigin: true }
+    }
   },
   build: {
-    // Recharts is intentionally bundled locally; no runtime chart CDN is used.
-    chunkSizeWarningLimit: 700,
-  },
+    chunkSizeWarningLimit: 700
+  }
 });
