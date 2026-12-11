@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   BellRing, ReceiptText, ShieldCheck, Sparkles,
 } from 'lucide-react';
+import SiteFooter from '../components/SiteFooter.jsx';
 
 function Brand() {
   return (
@@ -78,6 +79,7 @@ export default function AuthLayout({
           {children}
           {footer ? <div className="auth-footer">{footer}</div> : null}
         </div>
+        <SiteFooter />
       </main>
     </div>
   );

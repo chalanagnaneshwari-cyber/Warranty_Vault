@@ -7,6 +7,7 @@ import ProductFormModal from './components/ProductFormModal.jsx';
 import ProductList from './components/ProductList.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import SettingsModal from './components/SettingsModal.jsx';
+import SiteFooter from './components/SiteFooter.jsx';
 import ToastStack from './components/ToastStack.jsx';
 import Topbar from './components/Topbar.jsx';
 import { useAuth } from './context/AuthContext.jsx';
@@ -197,6 +198,7 @@ export default function App() {
             />
           )}
         </div>
+        <SiteFooter />
       </main>
 
       {formMode && (
