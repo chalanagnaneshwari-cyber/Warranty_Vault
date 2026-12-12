@@ -127,7 +127,7 @@ export default function ProductFormModal({ product, onClose }) {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} noValidate>
+        <form className="modal-form" onSubmit={handleSubmit} noValidate>
           <div className="modal-body form-grid">
             <div className="field field-wide">
               <label htmlFor="name">Product name <span className="required">*</span></label>
