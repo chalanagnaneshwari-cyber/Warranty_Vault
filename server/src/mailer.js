@@ -37,25 +37,66 @@ function getTransporter() {
   return transporter;
 }
 
+function resendConfigured() {
+  return Boolean(process.env.RESEND_API_KEY);
+}
+
 export function mailIsConfigured() {
-  return Boolean(getTransporter());
+  return resendConfigured() || Boolean(getTransporter());
 }
 
 /** Sends the password reset email. Returns false when SMTP is not configured. */
 function fromAddress() {
-  return process.env.SMTP_FROM || 'WarrantyVault <no-reply@warrantyvault.app>';
+  return process.env.RESEND_FROM || process.env.SMTP_FROM || 'WarrantyVault <onboarding@resend.dev>';
+}
+
+async function sendMail({ to, subject, text, html }) {
+  if (resendConfigured()) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20000);
+    try {
+      const res = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: fromAddress(),
+          to: Array.isArray(to) ? to : [to],
+          subject,
+          text,
+          html,
+        }),
+        signal: controller.signal,
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg = body?.message || body?.error || `Resend API error (${res.status})`;
+        throw new Error(msg);
+      }
+      return true;
+    } catch (err) {
+      if (err?.name === 'AbortError') throw new Error('Connection timeout contacting Resend API.');
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  const mailer = getTransporter();
+  if (!mailer) return false;
+  await mailer.sendMail({ from: fromAddress(), to, subject, text, html });
+  return true;
 }
 
 export async function sendPasswordResetEmail({ to, name, resetUrl }) {
-  const mailer = getTransporter();
-  if (!mailer) return false;
+  if (!mailIsConfigured()) return false;
 
-  const from = fromAddress();
-
-  await mailer.sendMail({
-    from,
+  const subject = 'Reset your WarrantyVault password';
+  const result = await sendMail({
     to,
-    subject: 'Reset your WarrantyVault password',
+    subject,
     text: [
       `Hi ${name || 'there'},`,
       '',
@@ -82,15 +123,12 @@ export async function sendPasswordResetEmail({ to, name, resetUrl }) {
     `,
   });
 
-  return true;
+  return result;
 }
 
-/** Sends a warranty-expiry reminder. Returns false when SMTP is not configured. */
+/** Sends a warranty-expiry reminder. Returns false when mail is not configured. */
 export async function sendWarrantyReminderEmail({ to, name, product }) {
-  const mailer = getTransporter();
-  if (!mailer) return false;
-
-  const from = fromAddress();
+  if (!mailIsConfigured()) return false;
   const days = product.daysRemaining;
   const when = days === 0 ? 'today'
     : days === 1 ? 'in 1 day'
@@ -117,8 +155,7 @@ export async function sendWarrantyReminderEmail({ to, name, product }) {
     '— WarrantyVault',
   ].filter((l) => l !== null);
 
-  await mailer.sendMail({
-    from,
+  const result = await sendMail({
     to,
     subject,
     text: lines.join('\n'),
