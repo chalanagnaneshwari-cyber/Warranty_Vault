@@ -1,4 +1,4 @@
-import { Router } from 'express';
+﻿import { Router } from 'express';
 import crypto from 'node:crypto';
 import rateLimit from 'express-rate-limit';
 import { User } from '../models/User.js';
@@ -142,7 +142,7 @@ router.post('/logout', (_req, res) => {
   res.json({ message: 'Signed out.' });
 });
 
-// GET /api/auth/me — returns { user: null } instead of 401 so signed-out
+// GET /api/auth/me â€” returns { user: null } instead of 401 so signed-out
 // visitors do not log a failed request on every page load.
 router.get('/me', asyncHandler(async (req, res) => {
   const user = await resolveUser(req);
@@ -237,7 +237,7 @@ router.put('/settings', requireAuth, asyncHandler(async (req, res) => {
   res.json({ settings: notificationSettings(req.user) });
 }));
 
-// POST /api/auth/settings/test-reminder — sends a sample reminder email.
+// POST /api/auth/settings/test-reminder â€” sends a sample reminder email.
 router.post('/settings/test-reminder', requireAuth, asyncHandler(async (req, res) => {
   if (!mailIsConfigured()) {
     throw new AppError(400, 'Email (SMTP) is not configured on the server. Add SMTP_* settings in server/.env.');
@@ -275,12 +275,12 @@ router.post('/settings/test-reminder', requireAuth, asyncHandler(async (req, res
   }
 }));
 
-// POST /api/auth/reminders/run — manually trigger a real reminder check.
+// POST /api/auth/reminders/run â€” manually trigger a real reminder check.
 router.post('/reminders/run', requireAuth, asyncHandler(async (_req, res) => {
   const result = await runExpiryReminders({ force: false });
   res.json({ ok: true, ...result, message: result.reason === 'smtp-not-configured'
     ? 'SMTP is not configured. Add SMTP_* settings in server/.env.'
-    : `Reminder check completed. Sent ${result.sent}, skipped ${result.skipped}.` });
+    : `Reminder check completed. Sent ${result.sent}, skipped ${result.skipped}${result.failed ? `, failed ${result.failed}` : ''}.` });
 }));
 
 // POST /api/auth/reset-password
@@ -318,3 +318,4 @@ router.post('/reset-password', authLimiter, asyncHandler(async (req, res) => {
 }));
 
 export default router;
+

@@ -41,6 +41,7 @@ export async function runExpiryReminders({ force = false } = {}) {
   const users = await User.find({}).select('name email notificationEmail expiryRemindersEnabled reminderDays');
   let sent = 0;
   let skipped = 0;
+  let failed = 0;
 
   for (const user of users) {
     const enabled = user.expiryRemindersEnabled !== false;
@@ -87,12 +88,13 @@ export async function runExpiryReminders({ force = false } = {}) {
           console.log(`[reminders] sent ${daysRemaining}-day reminder for "${product.name}" to ${to}`);
         }
       } catch (error) {
+        failed += 1;
         console.error(`[reminders] failed for product ${product._id}:`, error.message);
       }
     }
   }
 
-  return { sent, skipped, reason: null };
+  return { sent, skipped, failed, reason: null };
 }
 
 /** Runs the reminder check once per day (and once on startup). */
