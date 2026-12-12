@@ -1,9 +1,10 @@
-import React from 'react';
+﻿import React from 'react';
 import { Link } from 'react-router-dom';
 import {
   BellRing, ReceiptText, ShieldCheck, Sparkles,
 } from 'lucide-react';
 import SiteFooter from '../components/SiteFooter.jsx';
+import ThemeToggle from '../components/ThemeToggle.jsx';
 
 function Brand() {
   return (
@@ -72,6 +73,7 @@ export default function AuthLayout({
       </aside>
 
       <main className="auth-main">
+        <div className="auth-theme-float"><ThemeToggle compact /></div>
         <div className="auth-card">
           <div className="auth-mobile-brand" onDoubleClick={onBrandDoubleClick}><Brand /></div>
           <h1>{title}</h1>
@@ -84,3 +86,5 @@ export default function AuthLayout({
     </div>
   );
 }
+
+

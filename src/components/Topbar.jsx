@@ -1,5 +1,6 @@
 import React from 'react';
 import { BellRing, LogOut, Plus, Search, Settings } from 'lucide-react';
+import ThemeToggle from './ThemeToggle.jsx';
 
 const TITLES = {
   dashboard: 'Dashboard',
@@ -40,6 +41,7 @@ export default function Topbar({
             aria-label="Search products"
           />
         </label>
+        <ThemeToggle />
         {soonCount > 0 && (
           <div className="alert-pill" title={`${soonCount} warranties expiring soon`}>
             <BellRing size={17} />
