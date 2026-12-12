@@ -179,5 +179,5 @@ export async function sendWarrantyReminderEmail({ to, name, product }) {
     `,
   });
 
-  return true;
+  return result;
 }
