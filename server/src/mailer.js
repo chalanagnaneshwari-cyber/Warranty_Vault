@@ -14,11 +14,18 @@ function getTransporter() {
     return null;
   }
 
+  const port = Number(SMTP_PORT) || 587;
+  const secure = process.env.SMTP_SECURE === 'true' || port === 465;
+
   transporter = nodemailer.createTransport({
     host: SMTP_HOST,
-    port: Number(SMTP_PORT) || 587,
-    secure: process.env.SMTP_SECURE === 'true',
+    port,
+    secure,
     auth: { user: SMTP_USER, pass: SMTP_PASS },
+    // Fail fast instead of hanging for minutes on bad/blocked SMTP.
+    connectionTimeout: 15000,
+    greetingTimeout: 15000,
+    socketTimeout: 20000,
   });
 
   return transporter;
