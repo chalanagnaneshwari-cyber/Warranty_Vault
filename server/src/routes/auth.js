@@ -261,10 +261,17 @@ router.post('/settings/test-reminder', requireAuth, asyncHandler(async (req, res
   } catch (error) {
     if (error instanceof AppError) throw error;
     console.error('[auth] test reminder email failed:', error.message);
-    const hint = /Invalid login|Username and Password not accepted|EAUTH|535/i.test(error.message)
+    const msg = String(error.message || '');
+    const hint = /Invalid login|Username and Password not accepted|EAUTH|535/i.test(msg)
       ? ' Gmail rejected the login. Use a Gmail App Password (Google Account > Security > 2-Step Verification > App passwords), not your normal Gmail password.'
-      : '';
-    throw new AppError(500, `Could not send test email: ${error.message}.${hint}`);
+      : /timeout|ETIMEDOUT|ESOCKET|ECONNECTION/i.test(msg)
+        ? ' Connection timed out reaching SMTP. On Render use Gmail with SMTP_HOST=smtp.gmail.com, SMTP_PORT=465, SMTP_SECURE=true (recommended) or SMTP_PORT=587, SMTP_SECURE=false, and make sure SMTP_PASS is a Gmail App Password.'
+        : /ENOTFOUND|EAI_AGAIN/i.test(msg)
+          ? ' SMTP host not found. Check SMTP_HOST (for Gmail: smtp.gmail.com).'
+          : /ECONNREFUSED/i.test(msg)
+            ? ' SMTP connection refused. Check SMTP_PORT/SMTP_SECURE (Gmail: 465+true or 587+false).'
+            : '';
+    throw new AppError(500, `Could not send test email: ${msg}.${hint}`);
   }
 }));
 

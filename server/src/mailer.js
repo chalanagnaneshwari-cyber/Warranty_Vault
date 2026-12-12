@@ -26,6 +26,12 @@ function getTransporter() {
     connectionTimeout: 15000,
     greetingTimeout: 15000,
     socketTimeout: 20000,
+    // Avoid IPv6 routing issues on some hosts (e.g. Render).
+    family: 4,
+    tls: {
+      servername: SMTP_HOST,
+      minVersion: 'TLSv1.2',
+    },
   });
 
   return transporter;
