@@ -1,5 +1,5 @@
 /**
- * Thin fetch wrapper around the WarrantyVault API.
+ * Thin fetch wrapper around the PramaanVault API.
  * During development Vite proxies /api and /uploads to the Express server,
  * so relative URLs work without any configuration.
  */
@@ -34,7 +34,7 @@ async function request(path, { method = 'GET', body, headers = {} } = {}) {
   try {
     response = await fetch(`${API_BASE}${path}`, config);
   } catch {
-    throw new Error('Cannot reach the WarrantyVault server. Is it running?');
+    throw new Error('Cannot reach the PramaanVault server. Is it running?');
   }
 
   const text = await response.text();
@@ -58,9 +58,9 @@ async function request(path, { method = 'GET', body, headers = {} } = {}) {
   return payload;
 }
 
-async function uploadBill(file) {
+async function uploadImage(file, fieldName = 'bill') {
   const formData = new FormData();
-  formData.append('bill', file, 'bill.jpg');
+  formData.append(fieldName, file, 'upload.jpg');
 
   let response;
   try {
@@ -70,17 +70,21 @@ async function uploadBill(file) {
       body: formData,
     });
   } catch {
-    throw new Error('Cannot reach the WarrantyVault server. Is it running?');
+    throw new Error('Cannot reach the PramaanVault server. Is it running?');
   }
 
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
     notifyUnauthorized(response.status);
-    const error = new Error(payload?.error || 'Could not upload the bill image.');
+    const error = new Error(payload?.error || 'Could not upload the image.');
     error.status = response.status;
     throw error;
   }
   return payload;
+}
+
+async function uploadBill(file) {
+  return uploadImage(file, 'bill');
 }
 
 export const api = {
@@ -93,6 +97,7 @@ export const api = {
   resetPassword: (payload) => request('/api/auth/reset-password', { method: 'POST', body: payload }),
   getNotificationSettings: () => request('/api/auth/settings'),
   updateNotificationSettings: (payload) => request('/api/auth/settings', { method: 'PUT', body: payload }),
+  updateProfile: (payload) => request('/api/auth/profile', { method: 'PUT', body: payload }),
   testReminder: () => request('/api/auth/settings/test-reminder', { method: 'POST' }),
   runReminders: () => request('/api/auth/reminders/run', { method: 'POST' }),
 
@@ -112,6 +117,7 @@ export const api = {
 
   // Files
   uploadBill,
+  uploadImage,
 };
 
 /**

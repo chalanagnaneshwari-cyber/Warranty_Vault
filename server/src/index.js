@@ -21,7 +21,7 @@ const currentDir = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(currentDir, '../..');
 
 const PORT = Number(process.env.PORT) || 5000;
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/warrantyvault';
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/PramaanVault';
 
 const app = express();
 app.disable('x-powered-by');
@@ -73,7 +73,7 @@ app.use('/uploads', requireAuth, express.static(UPLOAD_DIR, {
 app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
-    service: 'warrantyvault-api',
+    service: 'PramaanVault-api',
     database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
     uptime: Math.round(process.uptime()),
   });
@@ -105,7 +105,7 @@ async function start() {
   await ensureAdminAccount();
 
   const server = app.listen(PORT, () => {
-    console.log(`[server] WarrantyVault API listening on http://localhost:${PORT}`);
+    console.log(`[server] PramaanVault API listening on http://localhost:${PORT}`);
     console.log(`[server] environment: ${process.env.NODE_ENV || 'development'}`);
   });
 
@@ -127,3 +127,4 @@ start().catch((error) => {
   console.error('[server] failed to start:', error.message);
   process.exit(1);
 });
+

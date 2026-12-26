@@ -17,8 +17,8 @@ export default function SiteFooter() {
 
   const submit = (event) => {
     event.preventDefault();
-    const subject = `WarrantyVault feedback (${rating ? `${rating}/5` : 'no rating'})`;
-    const body = `Rating: ${rating ? `${rating}/5` : 'Not provided'}\n\nFeedback:\n${message || '(no message)'}\n\n---\nSent from WarrantyVault`;
+    const subject = `PramaanVault feedback (${rating ? `${rating}/5` : 'no rating'})`;
+    const body = `Rating: ${rating ? `${rating}/5` : 'Not provided'}\n\nFeedback:\n${message || '(no message)'}\n\n---\nSent from PramaanVault`;
     window.location.href = mailto(subject, body);
     setSent(true);
     window.setTimeout(() => {
@@ -34,7 +34,7 @@ export default function SiteFooter() {
     <footer className="site-footer">
       <div className="site-footer-inner">
         <div className="site-footer-brand">
-          <span className="site-footer-name">WarrantyVault</span>
+          <span className="site-footer-name">PramaanVault</span>
           <span className="site-footer-credit">Created by <strong>Gnaneshwari Vinod Kumar</strong></span>
         </div>
 
@@ -43,7 +43,7 @@ export default function SiteFooter() {
             <MessageSquareHeart size={15} />
             <span>Feedback &amp; rating</span>
           </button>
-          <a className="site-footer-link" href={mailto('WarrantyVault help desk request', 'Hi, I need help with:\n\n')}>
+          <a className="site-footer-link" href={mailto('PramaanVault help desk request', 'Hi, I need help with:\n\n')}>
             <LifeBuoy size={15} />
             <span>Help desk</span>
           </a>
@@ -60,7 +60,7 @@ export default function SiteFooter() {
             <div className="feedback-head">
               <div>
                 <h3>Feedback &amp; rating</h3>
-                <p>Tell us how WarrantyVault is working for you.</p>
+                <p>Tell us how PramaanVault is working for you.</p>
               </div>
               <button type="button" className="icon-btn" onClick={() => setOpen(false)} aria-label="Close">
                 <X size={18} />
@@ -105,7 +105,7 @@ export default function SiteFooter() {
                 </label>
 
                 <div className="feedback-actions">
-                  <a className="btn btn-secondary" href={mailto('WarrantyVault help desk request', 'Hi, I need help with:\n\n')}>
+                  <a className="btn btn-secondary" href={mailto('PramaanVault help desk request', 'Hi, I need help with:\n\n')}>
                     <LifeBuoy size={15} /> Help desk
                   </a>
                   <button type="submit" className="btn btn-primary">
@@ -120,3 +120,4 @@ export default function SiteFooter() {
     </footer>
   );
 }
+

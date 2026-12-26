@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  Award,
   Car,
   Laptop,
   Package,
@@ -16,10 +17,12 @@ export const CATEGORIES = [
   'Furniture',
   'Automotive',
   'Fashion',
+  'Certificates',
   'Other',
 ];
 
 const ICONS = {
+  Certificates: Award,
   Electronics: Laptop,
   'Mobile & Gadgets': Smartphone,
   'Home Appliances': Refrigerator,
@@ -30,6 +33,7 @@ const ICONS = {
 };
 
 const COLORS = {
+  Certificates: '#8b5cf6',
   Electronics: '#6366f1',
   'Mobile & Gadgets': '#0ea5e9',
   'Home Appliances': '#14b8a6',
@@ -53,3 +57,5 @@ export const STATUS_COLORS = {
   soon: '#f59e0b',
   expired: '#f43f5e',
 };
+
+

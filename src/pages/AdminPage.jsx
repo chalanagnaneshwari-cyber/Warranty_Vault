@@ -1,4 +1,4 @@
-﻿import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Activity, AlertCircle, ArrowLeft, Ban, CheckCircle2, Clock, DollarSign,
   KeyRound, LayoutDashboard, LoaderCircle, LogIn, LogOut, Package,
@@ -18,16 +18,16 @@ const TABS = [
 ];
 
 function formatDate(value) {
-  if (!value) return 'â€”';
+  if (!value) return '—';
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'â€”';
+  if (Number.isNaN(date.getTime())) return '—';
   return date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
 function timeAgo(value) {
   if (!value) return 'Never';
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'â€”';
+  if (Number.isNaN(date.getTime())) return '—';
   const diff = Date.now() - date.getTime();
   const mins = Math.floor(diff / 60000);
   if (mins < 1) return 'just now';
@@ -92,7 +92,7 @@ function AdminLogin({ onSignedIn }) {
         <div className="admin-login-brand">
           <span className="brand-mark"><ShieldCheck size={22} strokeWidth={2.2} /></span>
           <span>
-            <strong>WarrantyVault</strong>
+            <strong>PramaanVault</strong>
             <small>Admin Console</small>
           </span>
         </div>
@@ -118,7 +118,7 @@ function AdminLogin({ onSignedIn }) {
               type="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              placeholder="admin@warrantyvault.app"
+              placeholder="admin@PramaanVault.app"
               autoComplete="username"
               autoFocus
             />
@@ -131,14 +131,14 @@ function AdminLogin({ onSignedIn }) {
               type="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+              placeholder="••••••••"
               autoComplete="current-password"
             />
           </div>
 
           <button className="btn btn-primary admin-login-submit" type="submit" disabled={submitting}>
             {submitting
-              ? <><LoaderCircle size={17} className="spin" /> Signing inâ€¦</>
+              ? <><LoaderCircle size={17} className="spin" /> Signing in…</>
               : <><LogIn size={17} /> Enter admin console</>}
           </button>
         </form>
@@ -193,7 +193,7 @@ function StatusBadge({ status }) {
 
 function OverviewTab({ data, onRefresh, loading }) {
   if (!data) {
-    return <div className="admin-empty">{loading ? 'Loading overviewâ€¦' : 'No overview data yet.'}</div>;
+    return <div className="admin-empty">{loading ? 'Loading overview…' : 'No overview data yet.'}</div>;
   }
 
   const { stats, system, recentUsers, recentActivity } = data;
@@ -387,7 +387,7 @@ function UsersTab({
           </thead>
           <tbody>
             {users.length === 0 ? (
-              <EmptyRow colSpan={7}>{loading ? 'Loading usersâ€¦' : 'No users match your search.'}</EmptyRow>
+              <EmptyRow colSpan={7}>{loading ? 'Loading users…' : 'No users match your search.'}</EmptyRow>
             ) : users.map((user) => (
               <tr key={user.id}>
                 <td>
@@ -517,13 +517,13 @@ function ProductsTab({
           </thead>
           <tbody>
             {products.length === 0 ? (
-              <EmptyRow colSpan={7}>{loading ? 'Loading productsâ€¦' : 'No products match your filters.'}</EmptyRow>
+              <EmptyRow colSpan={7}>{loading ? 'Loading products…' : 'No products match your filters.'}</EmptyRow>
             ) : products.map((product) => (
               <tr key={product.id}>
                 <td>
                   <div className="admin-mini-main">
                     <strong>{product.name}</strong>
-                    <small>{product.brand || 'No brand'}{product.isSample ? ' Â· sample' : ''}</small>
+                    <small>{product.brand || 'No brand'}{product.isSample ? ' · sample' : ''}</small>
                   </div>
                 </td>
                 <td>
@@ -593,7 +593,7 @@ function ActivityTab({ activity, loading, onRefresh }) {
       </div>
 
       {activity.length === 0 ? (
-        <div className="admin-empty">{loading ? 'Loading activityâ€¦' : 'No admin activity recorded yet.'}</div>
+        <div className="admin-empty">{loading ? 'Loading activity…' : 'No admin activity recorded yet.'}</div>
       ) : (
         <ul className="admin-timeline">
           {activity.map((entry) => (
@@ -605,7 +605,7 @@ function ActivityTab({ activity, loading, onRefresh }) {
                   <span>{timeAgo(entry.createdAt)}</span>
                 </div>
                 <p>{entry.detail || 'No details'}</p>
-                <small>{entry.adminName || 'Admin'} Â· {entry.adminEmail}</small>
+                <small>{entry.adminName || 'Admin'} · {entry.adminEmail}</small>
               </div>
             </li>
           ))}
@@ -646,7 +646,7 @@ function ResetPasswordModal({ user, onClose, onSaved }) {
         <div className="modal-header">
           <div>
             <h2>Reset password</h2>
-            <p>{user.name} Â· {user.email}</p>
+            <p>{user.name} · {user.email}</p>
           </div>
           <button className="icon-btn" type="button" onClick={onClose} aria-label="Close"><X size={18} /></button>
         </div>
@@ -669,7 +669,7 @@ function ResetPasswordModal({ user, onClose, onSaved }) {
           <div className="modal-footer">
             <button className="btn btn-ghost" type="button" onClick={onClose}>Cancel</button>
             <button className="btn btn-primary" type="submit" disabled={busy}>
-              {busy ? <><LoaderCircle size={16} className="spin" /> Savingâ€¦</> : 'Update password'}
+              {busy ? <><LoaderCircle size={16} className="spin" /> Saving…</> : 'Update password'}
             </button>
           </div>
         </form>
@@ -755,7 +755,7 @@ function CreateUserModal({ onClose, onCreated }) {
           <div className="modal-footer">
             <button className="btn btn-ghost" type="button" onClick={onClose}>Cancel</button>
             <button className="btn btn-primary" type="submit" disabled={busy}>
-              {busy ? <><LoaderCircle size={16} className="spin" /> Creatingâ€¦</> : 'Create account'}
+              {busy ? <><LoaderCircle size={16} className="spin" /> Creating…</> : 'Create account'}
             </button>
           </div>
         </form>
@@ -951,7 +951,7 @@ export default function AdminPage() {
       <div className="admin-login-shell">
         <div className="admin-login-card admin-checking">
           <LoaderCircle size={28} className="spin" />
-          <p>Checking admin sessionâ€¦</p>
+          <p>Checking admin session…</p>
         </div>
       </div>
     );
@@ -965,7 +965,7 @@ export default function AdminPage() {
         <div className="admin-sidebar-brand">
           <span className="brand-mark"><ShieldCheck size={20} strokeWidth={2.2} /></span>
           <span>
-            <strong>WarrantyVault</strong>
+            <strong>PramaanVault</strong>
             <small>Admin console</small>
           </span>
         </div>
@@ -1101,6 +1101,7 @@ export default function AdminPage() {
     </div>
   );
 }
+
 
 
 

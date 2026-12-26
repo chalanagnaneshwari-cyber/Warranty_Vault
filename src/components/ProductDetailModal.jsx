@@ -65,6 +65,7 @@ function buildClaimChecklist(product) {
 
 export default function ProductDetailModal({ product, onClose, onEdit, onDelete }) {
   const { addServiceRecord, updateServiceRecord, deleteServiceRecord } = useWarranty();
+  const isCert = product.recordType === 'certificate';
   const [tab, setTab] = useState('details');
   const [serviceForm, setServiceForm] = useState({ ...EMPTY_SERVICE, date: todayISO() });
   const [editingId, setEditingId] = useState(null);
@@ -90,7 +91,7 @@ export default function ProductDetailModal({ product, onClose, onEdit, onDelete 
 
   const claimChecklist = useMemo(() => buildClaimChecklist(product), [product]);
   const totalServiceCost = serviceHistory.reduce((sum, r) => sum + (Number(r.cost) || 0), 0);
-  const fileName = `${product.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-bill.jpg`;
+  const fileName = `${product.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-${isCert ? 'certificate' : 'bill'}.jpg`;
 
   const resetServiceForm = () => {
     setEditingId(null);
@@ -170,13 +171,17 @@ export default function ProductDetailModal({ product, onClose, onEdit, onDelete 
           <button type="button" className={`detail-tab${tab === 'details' ? ' active' : ''}`} onClick={() => setTab('details')}>
             <ShieldCheck size={15} /> Details
           </button>
-          <button type="button" className={`detail-tab${tab === 'service' ? ' active' : ''}`} onClick={() => setTab('service')}>
-            <Wrench size={15} /> Service history
-            {serviceHistory.length > 0 && <span className="detail-tab-count">{serviceHistory.length}</span>}
-          </button>
-          <button type="button" className={`detail-tab${tab === 'claim' ? ' active' : ''}`} onClick={() => setTab('claim')}>
-            <ClipboardCheck size={15} /> Claim assistant
-          </button>
+          {!isCert && (
+            <>
+              <button type="button" className={`detail-tab${tab === 'service' ? ' active' : ''}`} onClick={() => setTab('service')}>
+                <Wrench size={15} /> Service history
+                {serviceHistory.length > 0 && <span className="detail-tab-count">{serviceHistory.length}</span>}
+              </button>
+              <button type="button" className={`detail-tab${tab === 'claim' ? ' active' : ''}`} onClick={() => setTab('claim')}>
+                <ClipboardCheck size={15} /> Claim assistant
+              </button>
+            </>
+          )}
         </div>
 
         <div className="modal-body detail-body">
@@ -190,25 +195,25 @@ export default function ProductDetailModal({ product, onClose, onEdit, onDelete 
 
                 <div className="coverage-card">
                   <div className="coverage-top">
-                    <span><ShieldCheck size={16} /> Warranty coverage</span>
+                    <span><ShieldCheck size={16} /> {isCert ? 'Certificate validity' : 'Warranty coverage'}</span>
                     <strong>{product.progress}% used</strong>
                   </div>
                   <div className="progress-track large">
                     <span className={`progress-fill ${product.status}`} style={{ width: `${product.progress}%` }} />
                   </div>
                   <div className="coverage-dates">
-                    <div><small>Started</small><strong>{formatDate(product.purchaseDate)}</strong></div>
-                    <div><small>Ends</small><strong>{formatDate(product.expiryDate)}</strong></div>
+                    <div><small>{isCert ? 'Issued' : 'Started'}</small><strong>{formatDate(product.purchaseDate)}</strong></div>
+                    <div><small>{isCert ? 'Valid until' : 'Ends'}</small><strong>{formatDate(product.expiryDate)}</strong></div>
                   </div>
                 </div>
 
                 <div className="info-block">
-                  <h4>Purchase details</h4>
-                  <InfoRow icon={Tag} label="Brand" value={product.brand} />
-                  <InfoRow icon={CalendarDays} label="Purchased" value={formatDate(product.purchaseDate)} />
-                  <InfoRow icon={Store} label="Purchased from" value={product.store} />
-                  <InfoRow icon={ReceiptText} label="Amount" value={product.price != null ? `$${Number(product.price).toLocaleString()}` : ''} />
-                  <InfoRow icon={ShieldCheck} label="Warranty" value={`${product.warrantyValue} ${product.warrantyUnit}`} />
+                  <h4>{isCert ? 'Certificate details' : 'Purchase details'}</h4>
+                  <InfoRow icon={Tag} label={isCert ? 'Issuing authority' : 'Brand'} value={product.brand} />
+                  <InfoRow icon={CalendarDays} label={isCert ? 'Issued on' : 'Purchased'} value={formatDate(product.purchaseDate)} />
+                  <InfoRow icon={Store} label={isCert ? 'Issued at / registered with' : 'Purchased from'} value={product.store} />
+                  <InfoRow icon={ReceiptText} label={isCert ? 'Issue fee' : 'Amount'} value={product.price != null ? `$${Number(product.price).toLocaleString()}` : ''} />
+                  <InfoRow icon={ShieldCheck} label={isCert ? 'Validity' : 'Warranty'} value={`${product.warrantyValue} ${product.warrantyUnit}`} />
                 </div>
 
                 {product.notes && (
@@ -221,13 +226,13 @@ export default function ProductDetailModal({ product, onClose, onEdit, onDelete 
 
               <div className="detail-bill">
                 <div className="bill-panel-head">
-                  <h4>Bill / receipt</h4>
+                  <h4>{isCert ? 'Certificate photo / scan' : 'Bill / receipt'}</h4>
                   {product.bill && <span className="bill-saved"><FileImage size={14} /> Saved</span>}
                 </div>
                 {product.bill ? (
                   <>
                     <div className="bill-preview">
-                      <img src={fileUrl(product.bill)} alt={`Bill for ${product.name}`} />
+                      <img src={fileUrl(product.bill)} alt={`${isCert ? 'Certificate' : 'Bill'} for ${product.name}`} />
                     </div>
                     <div className="bill-tools">
                       <a className="btn btn-secondary" href={fileUrl(product.bill)} target="_blank" rel="noreferrer">
@@ -241,14 +246,16 @@ export default function ProductDetailModal({ product, onClose, onEdit, onDelete 
                 ) : (
                   <div className="bill-placeholder">
                     <ImageOff size={30} />
-                    <strong>No bill attached</strong>
-                    <span>Add a photo of the receipt so it is always here when you need it.</span>
+                    <strong>{isCert ? 'No certificate attached' : 'No bill attached'}</strong>
+                    <span>{isCert
+                      ? 'Add a photo or scan of your certificate so it is always here when you need it.'
+                      : 'Add a photo of the receipt so it is always here when you need it.'}</span>
                     <button className="btn btn-secondary" type="button" onClick={() => onEdit(product)}>
-                      <Pencil size={15} /> Add a bill
+                      <Pencil size={15} /> {isCert ? 'Add a certificate photo' : 'Add a bill'}
                     </button>
                   </div>
                 )}
-                <p className="bill-note">Bill images are stored on your WarrantyVault server and served through the API.</p>
+                <p className="bill-note">{isCert ? 'Certificate scans' : 'Bill images'} are stored on your PramaanVault server and served through the API.</p>
               </div>
             </>
           )}
@@ -420,7 +427,7 @@ export default function ProductDetailModal({ product, onClose, onEdit, onDelete 
           <div className="footer-right">
             <button className="btn btn-ghost" type="button" onClick={onClose}>Close</button>
             <button className="btn btn-primary" type="button" onClick={() => onEdit(product)}>
-              <Pencil size={16} /> Edit product
+              <Pencil size={16} /> {isCert ? 'Edit certificate' : 'Edit product'}
             </button>
           </div>
         </div>
@@ -428,3 +435,4 @@ export default function ProductDetailModal({ product, onClose, onEdit, onDelete 
     </div>
   );
 }
+

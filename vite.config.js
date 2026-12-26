@@ -10,9 +10,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico'],
       manifest: {
-        name: 'Warranty Vault',
-        short_name: 'Warranty Vault',
-        description: 'Manage all your product warranties in one place.',
+        name: 'PramaanVault',
+        short_name: 'PramaanVault',
+        description: 'Manage your product warranties, bills, and certificates in one place.',
         theme_color: '#111827',
         background_color: '#111827',
         display: 'standalone',
@@ -45,3 +45,4 @@ export default defineConfig({
     chunkSizeWarningLimit: 700
   }
 });
+

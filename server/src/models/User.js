@@ -55,6 +55,13 @@ const userSchema = new mongoose.Schema(
       default: null,
       select: false,
     },
+    // Profile image (uploaded file path like /uploads/...)
+    profileImage: {
+      type: String,
+      default: null,
+      trim: true,
+      maxlength: [500, 'Profile image path is too long.'],
+    },
     // Notification settings
     notificationEmail: {
       type: String,

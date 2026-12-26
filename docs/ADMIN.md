@@ -7,7 +7,7 @@ route (`/admin`) with its own sign-in and its own API guard.
 
 1. Start the API (`node server.js`) and the frontend (`npm run dev`).
 2. Go to the sign-in page.
-3. **Double-click the WarrantyVault logo** (left panel on desktop, small logo on mobile).
+3. **Double-click the PramaanVault logo** (left panel on desktop, small logo on mobile).
 4. Sign in with an admin account.
 
 You can also open `http://localhost:5173/admin` directly.
@@ -26,7 +26,7 @@ On startup the API runs `ensureAdminAccount()` (`server/src/adminBootstrap.js`):
 Local defaults in `server/.env`:
 
 ```env
-ADMIN_EMAIL=admin@warrantyvault.app
+ADMIN_EMAIL=admin@pramaanvault.app
 ADMIN_PASSWORD=Admin@12345
 ```
 

@@ -1,19 +1,22 @@
 import React from 'react';
 import { BellRing, LogOut, Plus, Search, Settings } from 'lucide-react';
 import ThemeToggle from './ThemeToggle.jsx';
+import { fileUrl } from '../services/api.js';
 
 const TITLES = {
   dashboard: 'Dashboard',
   products: 'All products',
+  certificates: 'Certificates',
   expiring: 'Expiring soon',
   expired: 'Expired',
 };
 
 const SUBTITLES = {
   dashboard: 'A clear view of everything you own and everything covered.',
-  products: 'Browse, search and manage every product in your vault.',
+  products: 'Browse, search and manage every product and certificate in your vault.',
+  certificates: 'Keep your certificates and important documents safe with expiry reminders.',
   expiring: 'Coverage ending within 60 days — act before it lapses.',
-  expired: 'Warranties that have already run out.',
+  expired: 'Warranties and certificates that have already run out.',
 };
 
 function initials(name = '') {
@@ -57,12 +60,20 @@ export default function Topbar({
               type="button"
               className="icon-btn"
               onClick={onOpenSettings}
-              aria-label="Notification settings"
-              title="Notification settings"
+              aria-label="Profile & settings"
+              title="Profile & settings"
             >
               <Settings size={16} />
             </button>
-            <span className="user-avatar" aria-hidden="true">{initials(user.name)}</span>
+            <button
+              type="button"
+              className="user-avatar avatar-btn"
+              onClick={onOpenSettings}
+              aria-label="Change profile photo"
+              title="Change profile photo"
+            >
+              {user.profileImage ? <img src={fileUrl(user.profileImage)} alt="" className="user-avatar-img" /> : initials(user.name)}
+            </button>
             <span className="user-meta">
               <strong>{user.name}</strong>
               <small>{user.email}</small>
@@ -82,3 +93,4 @@ export default function Topbar({
     </header>
   );
 }
+

@@ -47,7 +47,7 @@ function TimelineTooltip({ active, payload, label }) {
   );
 }
 
-export default function Dashboard({ onOpenProduct, onGoToProducts }) {
+export default function Dashboard({ onOpenProduct, onGoToProducts, onGoToCertificates }) {
   const { items, stats, removeSamples } = useWarranty();
 
   const timeline = useMemo(() => {
@@ -101,14 +101,21 @@ export default function Dashboard({ onOpenProduct, onGoToProducts }) {
             }).format(new Date())}
           </p>
         </div>
+        {onGoToCertificates && (
+          <button className="certificates-shortcut" type="button" onClick={onGoToCertificates}>
+            <BadgeCheck size={15} />
+            {stats.certificates} {stats.certificates === 1 ? 'certificate' : 'certificates'}
+            <ArrowRight size={14} />
+          </button>
+        )}
       </div>
 
       <div className="stat-grid">
         <StatCard
           icon={PackageOpen}
-          label="Total products"
+          label="Total records"
           value={stats.total}
-          note={`$${Math.round(stats.value).toLocaleString()} tracked value`}
+          note={`${stats.certificates} certificates · $${Math.round(stats.value).toLocaleString()} value`}
           tone="indigo"
         />
         <StatCard
@@ -138,7 +145,7 @@ export default function Dashboard({ onOpenProduct, onGoToProducts }) {
         <div className="sample-banner">
           <Sparkles size={18} />
           <span>
-            <strong>Sample products</strong> are included to show you how WarrantyVault works.
+            <strong>Sample products</strong> are included to show you how PramaanVault works.
             They live in your MongoDB database and can be removed anytime.
           </span>
           <button type="button" onClick={removeSamples}>
@@ -297,3 +304,4 @@ export default function Dashboard({ onOpenProduct, onGoToProducts }) {
     </div>
   );
 }
+

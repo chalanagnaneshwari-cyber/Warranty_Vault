@@ -58,6 +58,8 @@ export function WarrantyProvider({ children }) {
 
   const stats = useMemo(() => ({
     total: items.length,
+    products: items.filter((item) => item.recordType !== 'certificate').length,
+    certificates: items.filter((item) => item.recordType === 'certificate').length,
     valid: items.filter((item) => item.status === 'valid').length,
     soon: items.filter((item) => item.status === 'soon').length,
     expired: items.filter((item) => item.status === 'expired').length,

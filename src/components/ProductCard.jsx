@@ -5,6 +5,7 @@ import { formatDate, formatRemaining } from '../utils/dates.js';
 import StatusBadge from './StatusBadge.jsx';
 
 export default function ProductCard({ product, onOpen }) {
+  const isCert = product.recordType === 'certificate';
   const handleKeyDown = (event) => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
@@ -26,7 +27,7 @@ export default function ProductCard({ product, onOpen }) {
           className="card-icon"
           style={{ color: categoryColor(product.category), background: `${categoryColor(product.category)}17` }}
         >
-          <CategoryIcon category={product.category} size={22} />
+          {isCert ? <CategoryIcon category="Certificates" size={22} /> : <CategoryIcon category={product.category} size={22} />}
         </span>
         <StatusBadge status={product.status} label={product.label} compact />
       </div>
@@ -35,20 +36,21 @@ export default function ProductCard({ product, onOpen }) {
       <p className="card-subtitle">
         {[product.brand, product.category].filter(Boolean).join(' · ') || 'Uncategorised'}
       </p>
+      {isCert && <span className="record-type-chip">Certificate</span>}
 
       <div className="card-dates">
         <div>
-          <span>Purchased</span>
+          <span>{isCert ? 'Issued' : 'Purchased'}</span>
           <strong>{formatDate(product.purchaseDate)}</strong>
         </div>
         <div>
-          <span>Warranty ends</span>
+          <span>{isCert ? 'Valid until' : 'Warranty ends'}</span>
           <strong>{formatDate(product.expiryDate)}</strong>
         </div>
       </div>
 
       <div className="progress-label">
-        <span>Warranty used</span>
+        <span>{isCert ? 'Validity used' : 'Warranty used'}</span>
         <span>{product.progress}%</span>
       </div>
       <div className="progress-track">
@@ -58,8 +60,8 @@ export default function ProductCard({ product, onOpen }) {
       <div className="card-foot">
         <span className={`days-pill ${product.status}`}>{formatRemaining(product.daysRemaining)}</span>
         {product.bill && (
-          <span className="bill-chip" title="Bill photo saved">
-            <FileImage size={14} /> Bill saved
+          <span className="bill-chip" title={isCert ? 'Certificate scan saved' : 'Bill photo saved'}>
+            <FileImage size={14} /> {isCert ? 'Scan saved' : 'Bill saved'}
           </span>
         )}
       </div>

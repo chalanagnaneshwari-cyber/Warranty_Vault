@@ -1,5 +1,5 @@
 {
-  "name": "warrantyvault",
+  "name": "pramaanvault",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -30,3 +30,4 @@
     "vite-plugin-pwa": "^2.0.0"
   }
 }
+

@@ -9,7 +9,7 @@ const args = process.argv.slice(2);
 const reset = args.includes('--reset');
 const emailIndex = args.indexOf('--email');
 const email = emailIndex >= 0 ? String(args[emailIndex + 1] || '').toLowerCase() : null;
-const uri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/warrantyvault';
+const uri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/PramaanVault';
 
 try {
   await connectDB(uri);
@@ -45,3 +45,4 @@ try {
 } finally {
   await disconnectDB();
 }
+

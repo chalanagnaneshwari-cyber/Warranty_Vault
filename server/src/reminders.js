@@ -73,6 +73,7 @@ export async function runExpiryReminders({ force = false } = {}) {
             name: product.name,
             brand: product.brand,
             category: product.category,
+            recordType: product.recordType,
             expiryDate,
             daysRemaining,
             label: labelForDays(daysRemaining),

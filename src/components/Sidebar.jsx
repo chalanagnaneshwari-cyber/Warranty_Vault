@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   AlertTriangle,
+  Award,
   Clock3,
   LayoutDashboard,
   PackageOpen,
@@ -12,6 +13,7 @@ import {
 const NAV_ITEMS = [
   { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { key: 'products', label: 'All products', icon: PackageOpen, countKey: 'total' },
+  { key: 'certificates', label: 'Certificates', icon: Award, countKey: 'certificates' },
   { key: 'expiring', label: 'Expiring soon', icon: Clock3, countKey: 'soon' },
   { key: 'expired', label: 'Expired', icon: AlertTriangle, countKey: 'expired' },
 ];
@@ -24,8 +26,8 @@ export default function Sidebar({ view, setView, stats, onAdd, onClear }) {
           <ShieldCheck size={22} strokeWidth={2.2} />
         </div>
         <div>
-          <div className="brand-name">WarrantyVault</div>
-          <div className="brand-tagline">Bills &amp; warranties, together</div>
+          <div className="brand-name">PramaanVault</div>
+          <div className="brand-tagline">Bills, warranties &amp; certificates</div>
         </div>
       </div>
 

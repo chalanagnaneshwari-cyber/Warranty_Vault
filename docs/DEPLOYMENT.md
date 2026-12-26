@@ -1,5 +1,5 @@
 
-# WarrantyVault Deployment Guide
+# PramaanVault Deployment Guide
 
 ## Hosting Architecture
 
@@ -21,7 +21,7 @@
 1. Push the project to GitHub.
 2. Open https://render.com.
 3. Create a new Blueprint or Web Service.
-4. Connect the WarrantyVault GitHub repository.
+4. Connect the PramaanVault GitHub repository.
 5. Select the project root as the service directory.
 6. Configure the service using `render.yaml`.
 7. Add the required environment variables.
@@ -50,7 +50,7 @@ Configure these privately in Render:
 | SMTP_SECURE | false |
 | SMTP_USER | Your Gmail address |
 | SMTP_PASS | Gmail App Password |
-| SMTP_FROM | WarrantyVault sender address |
+| SMTP_FROM | PramaanVault sender address |
 
 Never commit actual passwords, database credentials or Gmail App Passwords to GitHub.
 

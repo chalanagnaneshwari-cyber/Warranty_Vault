@@ -1,8 +1,8 @@
 {
-  "name": "warrantyvault-server",
+  "name": "pramaanvault-server",
   "private": true,
   "version": "1.0.0",
-  "description": "Express + MongoDB API for WarrantyVault",
+  "description": "Express + MongoDB API for PramaanVault",
   "type": "module",
   "main": "src/index.js",
   "scripts": {

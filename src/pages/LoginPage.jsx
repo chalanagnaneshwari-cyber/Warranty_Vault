@@ -15,7 +15,7 @@ export default function LoginPage() {
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  // Hidden admin entry point: double-click the WarrantyVault logo.
+  // Hidden admin entry point: double-click the PramaanVault logo.
   const openAdminPortal = (event) => {
     event.preventDefault();
     navigate('/admin');
@@ -47,11 +47,11 @@ export default function LoginPage() {
   return (
     <AuthLayout
       title="Welcome back"
-      subtitle="Sign in to open your warranty vault."
+      subtitle="Sign in to open your Pramaan vault."
       onBrandDoubleClick={openAdminPortal}
       footer={(
         <span>
-          New to WarrantyVault?
+          New to PramaanVault?
           {' '}
           <Link className="auth-link" to="/register">Create an account</Link>
         </span>
@@ -101,3 +101,4 @@ export default function LoginPage() {
     </AuthLayout>
   );
 }
+

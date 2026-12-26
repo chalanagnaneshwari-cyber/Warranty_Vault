@@ -26,9 +26,15 @@ export default function ProductList({
         <div className="toolbar-left">
           <Filter size={17} />
           <span className="result-count">
-            <strong>{items.length}</strong> {items.length === 1 ? 'product' : 'products'}
+            <strong>{items.length}</strong> {view === 'certificates'
+              ? (items.length === 1 ? 'certificate' : 'certificates')
+              : (items.length === 1 ? 'product' : 'products')}
           </span>
-          {view !== 'products' && <span className="view-chip">{view === 'expiring' ? 'Expiring soon' : 'Expired'}</span>}
+          {view !== 'products' && (
+            <span className="view-chip">
+              {view === 'certificates' ? 'Certificates' : view === 'expiring' ? 'Expiring soon' : 'Expired'}
+            </span>
+          )}
         </div>
         <div className="toolbar-controls">
           <label>

@@ -1,4 +1,4 @@
-﻿import { Router } from 'express';
+import { Router } from 'express';
 import crypto from 'node:crypto';
 import rateLimit from 'express-rate-limit';
 import { User } from '../models/User.js';
@@ -14,6 +14,7 @@ import {
 import { seedSamplesForUser } from '../seedData.js';
 import { sendPasswordResetEmail, sendWarrantyReminderEmail, mailIsConfigured } from '../mailer.js';
 import { runExpiryReminders } from '../reminders.js';
+import { removeUpload } from '../uploads.js';
 
 const router = Router();
 
@@ -142,7 +143,7 @@ router.post('/logout', (_req, res) => {
   res.json({ message: 'Signed out.' });
 });
 
-// GET /api/auth/me â€” returns { user: null } instead of 401 so signed-out
+// GET /api/auth/me — returns { user: null } instead of 401 so signed-out
 // visitors do not log a failed request on every page load.
 router.get('/me', asyncHandler(async (req, res) => {
   const user = await resolveUser(req);
@@ -209,6 +210,29 @@ function notificationSettings(user) {
   };
 }
 
+// PUT /api/auth/profile - update name/profile image
+router.put('/profile', requireAuth, asyncHandler(async (req, res) => {
+  const name = normalizeName(req.body?.name ?? req.user.name);
+  const errors = {};
+  if (name.length < 2) errors.name = 'Enter your name (at least 2 characters).';
+  else if (name.length > 80) errors.name = 'Name is too long.';
+
+  let nextImage = req.user.profileImage || null;
+  if (Object.prototype.hasOwnProperty.call(req.body || {}, 'profileImage')) {
+    const profileImage = req.body.profileImage;
+    if (profileImage === null || profileImage === '') nextImage = null;
+    else if (typeof profileImage === 'string' && /^\/uploads\/[A-Za-z0-9._-]+$/.test(profileImage)) nextImage = profileImage;
+    else errors.profileImage = 'Profile image must be uploaded through the app.';
+  }
+
+  if (Object.keys(errors).length) throw new AppError(422, 'Please check your details.', errors);
+  const previous = req.user.profileImage || null;
+  req.user.name = name;
+  req.user.profileImage = nextImage;
+  await req.user.save();
+  if (previous && previous !== nextImage) await removeUpload(previous);
+  res.json({ user: req.user });
+}));
 // GET /api/auth/settings
 router.get('/settings', requireAuth, (req, res) => {
   res.json({ settings: notificationSettings(req.user) });
@@ -237,7 +261,7 @@ router.put('/settings', requireAuth, asyncHandler(async (req, res) => {
   res.json({ settings: notificationSettings(req.user) });
 }));
 
-// POST /api/auth/settings/test-reminder â€” sends a sample reminder email.
+// POST /api/auth/settings/test-reminder — sends a sample reminder email.
 router.post('/settings/test-reminder', requireAuth, asyncHandler(async (req, res) => {
   if (!mailIsConfigured()) {
     throw new AppError(400, 'Email (SMTP) is not configured on the server. Add SMTP_* settings in server/.env.');
@@ -249,7 +273,7 @@ router.post('/settings/test-reminder', requireAuth, asyncHandler(async (req, res
       name: req.user.name,
       product: {
         name: 'Sample Product (test)',
-        brand: 'WarrantyVault',
+        brand: 'PramaanVault',
         category: 'Electronics',
         expiryDate: '2026-12-17',
         daysRemaining: 9,
@@ -275,7 +299,7 @@ router.post('/settings/test-reminder', requireAuth, asyncHandler(async (req, res
   }
 }));
 
-// POST /api/auth/reminders/run â€” manually trigger a real reminder check.
+// POST /api/auth/reminders/run — manually trigger a real reminder check.
 router.post('/reminders/run', requireAuth, asyncHandler(async (_req, res) => {
   const result = await runExpiryReminders({ force: false });
   res.json({ ok: true, ...result, message: result.reason === 'smtp-not-configured'
@@ -318,4 +342,7 @@ router.post('/reset-password', authLimiter, asyncHandler(async (req, res) => {
 }));
 
 export default router;
+
+
+
 

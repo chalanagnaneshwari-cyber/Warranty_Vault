@@ -1,37 +1,44 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { FileImage, ImagePlus, LoaderCircle, Save, X } from 'lucide-react';
+import { Award, FileImage, ImagePlus, LoaderCircle, Package, Save, X } from 'lucide-react';
 import { useWarranty } from '../context/WarrantyContext.jsx';
 import { api, fileUrl } from '../services/api.js';
 import { CATEGORIES } from '../utils/categories.jsx';
 import { todayISO } from '../utils/dates.js';
 import { dataUrlToBlob, fileToDataUrl } from '../utils/image.js';
 
-const EMPTY_FORM = {
-  name: '',
-  brand: '',
-  category: 'Electronics',
-  purchaseDate: todayISO(),
-  warrantyValue: '2',
-  warrantyUnit: 'years',
-  price: '',
-  store: '',
-  notes: '',
-  bill: null,
-};
+function emptyForm(recordType = 'product') {
+  return {
+    recordType,
+    name: '',
+    brand: '',
+    category: recordType === 'certificate' ? 'Certificates' : 'Electronics',
+    purchaseDate: todayISO(),
+    warrantyValue: recordType === 'certificate' ? '10' : '2',
+    warrantyUnit: 'years',
+    price: '',
+    store: '',
+    notes: '',
+    bill: null,
+  };
+}
 
-export default function ProductFormModal({ product, onClose }) {
+export default function ProductFormModal({ product, defaultType = 'product', onClose }) {
   const { addProduct, updateProduct, addToast } = useWarranty();
-  const [form, setForm] = useState(() => ({
-    ...EMPTY_FORM,
-    ...(product || {}),
-    warrantyValue: String(product?.warrantyValue ?? 2),
-    price: product?.price ?? '',
-  }));
+  const [form, setForm] = useState(() => {
+    const type = product?.recordType || defaultType || 'product';
+    return {
+      ...emptyForm(type),
+      ...(product || {}),
+      warrantyValue: String(product?.warrantyValue ?? (type === 'certificate' ? 10 : 2)),
+      price: product?.price ?? '',
+    };
+  });
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
   const [dragging, setDragging] = useState(false);
   const fileInput = useRef(null);
+  const isCert = form.recordType === 'certificate';
 
   useEffect(() => {
     const onKeyDown = (event) => {
@@ -50,6 +57,16 @@ export default function ProductFormModal({ product, onClose }) {
     setErrors((current) => ({ ...current, [key]: undefined }));
   };
 
+  const setRecordType = (type) => {
+    setForm((current) => ({
+      ...current,
+      recordType: type,
+      category: type === 'certificate' ? 'Certificates' : (current.category === 'Certificates' ? 'Electronics' : current.category),
+      warrantyValue: type === 'certificate' && String(current.warrantyValue) === '2' ? '10' : current.warrantyValue,
+    }));
+    setErrors({});
+  };
+
   const handleFile = async (file) => {
     if (!file) return;
     setBusy(true);
@@ -65,10 +82,10 @@ export default function ProductFormModal({ product, onClose }) {
   const handleSubmit = async (event) => {
     event.preventDefault();
     const nextErrors = {};
-    if (!form.name.trim()) nextErrors.name = 'Give this product a name.';
-    if (!form.purchaseDate) nextErrors.purchaseDate = 'Choose the purchase date.';
+    if (!form.name.trim()) nextErrors.name = `Give this ${isCert ? 'certificate' : 'product'} a name.`;
+    if (!form.purchaseDate) nextErrors.purchaseDate = `Choose the ${isCert ? 'issue' : 'purchase'} date.`;
     if (!Number(form.warrantyValue) || Number(form.warrantyValue) <= 0) {
-      nextErrors.warrantyValue = 'Enter a warranty length greater than zero.';
+      nextErrors.warrantyValue = `Enter a ${isCert ? 'validity' : 'warranty'} period greater than zero.`;
     }
     if (Object.keys(nextErrors).length) {
       setErrors(nextErrors);
@@ -77,7 +94,7 @@ export default function ProductFormModal({ product, onClose }) {
 
     setSaving(true);
     try {
-      // A data URL means the user picked a new bill in this session.
+      // A data URL means the user picked a new image in this session.
       // Upload the resized JPEG to the API and keep only its URL.
       let billUrl = form.bill || null;
       if (typeof billUrl === 'string' && billUrl.startsWith('data:')) {
@@ -91,6 +108,7 @@ export default function ProductFormModal({ product, onClose }) {
       }
 
       const payload = {
+        recordType: form.recordType || 'product',
         name: form.name.trim(),
         brand: form.brand.trim(),
         category: form.category,
@@ -119,8 +137,14 @@ export default function ProductFormModal({ product, onClose }) {
       <div className="modal form-modal" role="dialog" aria-modal="true" aria-labelledby="form-title">
         <div className="modal-header">
           <div>
-            <h2 id="form-title">{product ? 'Edit product' : 'Add a product'}</h2>
-            <p>Keep the bill and warranty details side by side.</p>
+            <h2 id="form-title">
+              {product ? (isCert ? 'Edit certificate' : 'Edit product') : (isCert ? 'Add a certificate' : 'Add a product')}
+            </h2>
+            <p>
+              {isCert
+                ? 'Store certificate details, validity and a photo of the document.'
+                : 'Keep the bill and warranty details side by side.'}
+            </p>
           </div>
           <button className="icon-btn" type="button" onClick={onClose} aria-label="Close dialog">
             <X size={20} />
@@ -130,12 +154,32 @@ export default function ProductFormModal({ product, onClose }) {
         <form className="modal-form" onSubmit={handleSubmit} noValidate>
           <div className="modal-body form-grid">
             <div className="field field-wide">
-              <label htmlFor="name">Product name <span className="required">*</span></label>
+              <span className="field-label">What are you adding?</span>
+              <div className="record-type-switch" role="group" aria-label="Record type">
+                <button
+                  type="button"
+                  className={`record-type-btn${!isCert ? ' active' : ''}`}
+                  onClick={() => setRecordType('product')}
+                >
+                  <Package size={16} /> Product / warranty
+                </button>
+                <button
+                  type="button"
+                  className={`record-type-btn${isCert ? ' active' : ''}`}
+                  onClick={() => setRecordType('certificate')}
+                >
+                  <Award size={16} /> Certificate
+                </button>
+              </div>
+            </div>
+
+            <div className="field field-wide">
+              <label htmlFor="name">{isCert ? 'Certificate name' : 'Product name'} <span className="required">*</span></label>
               <input
                 id="name"
                 value={form.name}
                 onChange={(event) => setField('name', event.target.value)}
-                placeholder="e.g. MacBook Air 13-inch"
+                placeholder={isCert ? 'e.g. Degree certificate, Car insurance' : 'e.g. MacBook Air 13-inch'}
                 className={errors.name ? 'invalid' : ''}
                 autoFocus
               />
@@ -143,12 +187,12 @@ export default function ProductFormModal({ product, onClose }) {
             </div>
 
             <div className="field">
-              <label htmlFor="brand">Brand</label>
+              <label htmlFor="brand">{isCert ? 'Issuing authority' : 'Brand'}</label>
               <input
                 id="brand"
                 value={form.brand || ''}
                 onChange={(event) => setField('brand', event.target.value)}
-                placeholder="e.g. Apple"
+                placeholder={isCert ? 'e.g. University, Insurance company' : 'e.g. Apple'}
               />
             </div>
 
@@ -160,7 +204,7 @@ export default function ProductFormModal({ product, onClose }) {
             </div>
 
             <div className="field">
-              <label htmlFor="purchaseDate">Purchase date <span className="required">*</span></label>
+              <label htmlFor="purchaseDate">{isCert ? 'Issue date' : 'Purchase date'} <span className="required">*</span></label>
               <input
                 id="purchaseDate"
                 type="date"
@@ -173,17 +217,17 @@ export default function ProductFormModal({ product, onClose }) {
             </div>
 
             <div className="field">
-              <label htmlFor="store">Purchased from</label>
+              <label htmlFor="store">{isCert ? 'Issued at / registered with' : 'Purchased from'}</label>
               <input
                 id="store"
                 value={form.store || ''}
                 onChange={(event) => setField('store', event.target.value)}
-                placeholder="Store or website"
+                placeholder={isCert ? 'Office, board or website' : 'Store or website'}
               />
             </div>
 
             <div className="field">
-              <label htmlFor="warrantyValue">Warranty period <span className="required">*</span></label>
+              <label htmlFor="warrantyValue">{isCert ? 'Validity period' : 'Warranty period'} <span className="required">*</span></label>
               <div className="warranty-input">
                 <input
                   id="warrantyValue"
@@ -194,7 +238,7 @@ export default function ProductFormModal({ product, onClose }) {
                   className={errors.warrantyValue ? 'invalid' : ''}
                 />
                 <select
-                  aria-label="Warranty period unit"
+                  aria-label={isCert ? 'Validity period unit' : 'Warranty period unit'}
                   value={form.warrantyUnit}
                   onChange={(event) => setField('warrantyUnit', event.target.value)}
                 >
@@ -207,7 +251,7 @@ export default function ProductFormModal({ product, onClose }) {
             </div>
 
             <div className="field">
-              <label htmlFor="price">Purchase amount</label>
+              <label htmlFor="price">{isCert ? 'Issue fee' : 'Purchase amount'}</label>
               <input
                 id="price"
                 type="number"
@@ -220,7 +264,7 @@ export default function ProductFormModal({ product, onClose }) {
             </div>
 
             <div className="field field-wide">
-              <label>Bill photo</label>
+              <label>{isCert ? 'Certificate photo / scan' : 'Bill photo'}</label>
               <input
                 ref={fileInput}
                 type="file"
@@ -230,10 +274,10 @@ export default function ProductFormModal({ product, onClose }) {
               />
               {form.bill ? (
                 <div className="bill-upload has-image">
-                  <img src={fileUrl(form.bill)} alt="Selected bill preview" />
+                  <img src={fileUrl(form.bill)} alt="Selected image preview" />
                   <div className="bill-upload-info">
-                    <strong><FileImage size={16} /> Bill attached</strong>
-                    <span>Stored on your WarrantyVault server.</span>
+                    <strong><FileImage size={16} /> {isCert ? 'Scan attached' : 'Bill attached'}</strong>
+                    <span>Stored on your PramaanVault server.</span>
                     <div className="bill-actions">
                       <button type="button" onClick={() => fileInput.current?.click()}>Replace</button>
                       <button type="button" onClick={() => setField('bill', null)}>Remove</button>
@@ -254,7 +298,7 @@ export default function ProductFormModal({ product, onClose }) {
                   }}
                 >
                   {busy ? <LoaderCircle size={22} className="spin" /> : <ImagePlus size={22} />}
-                  <strong>{busy ? 'Preparing image...' : 'Upload bill photo'}</strong>
+                  <strong>{busy ? 'Preparing image...' : isCert ? 'Upload certificate photo' : 'Upload bill photo'}</strong>
                   <span>Click to browse or drag an image here · JPG, PNG, WebP</span>
                 </button>
               )}
@@ -268,7 +312,9 @@ export default function ProductFormModal({ product, onClose }) {
                 rows="3"
                 value={form.notes || ''}
                 onChange={(event) => setField('notes', event.target.value)}
-                placeholder="Serial number, claim process, coverage details..."
+                placeholder={isCert
+                  ? 'Certificate number, name on certificate, renewal details...'
+                  : 'Serial number, claim process, coverage details...'}
               />
             </div>
           </div>
@@ -278,7 +324,7 @@ export default function ProductFormModal({ product, onClose }) {
             <button className="btn btn-primary" type="submit" disabled={busy || saving}>
               {saving
                 ? <><LoaderCircle size={17} className="spin" /> Saving...</>
-                : <><Save size={17} /> {product ? 'Save changes' : 'Add to vault'}</>}
+                : <><Save size={17} /> {product ? 'Save changes' : isCert ? 'Add certificate' : 'Add to vault'}</>}
             </button>
           </div>
         </form>

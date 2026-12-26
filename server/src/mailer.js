@@ -47,7 +47,7 @@ export function mailIsConfigured() {
 
 /** Sends the password reset email. Returns false when SMTP is not configured. */
 function fromAddress() {
-  return process.env.RESEND_FROM || process.env.SMTP_FROM || 'WarrantyVault <onboarding@resend.dev>';
+  return process.env.RESEND_FROM || process.env.SMTP_FROM || 'PramaanVault <onboarding@resend.dev>';
 }
 
 async function sendMail({ to, subject, text, html }) {
@@ -93,23 +93,23 @@ async function sendMail({ to, subject, text, html }) {
 export async function sendPasswordResetEmail({ to, name, resetUrl }) {
   if (!mailIsConfigured()) return false;
 
-  const subject = 'Reset your WarrantyVault password';
+  const subject = 'Reset your PramaanVault password';
   const result = await sendMail({
     to,
     subject,
     text: [
       `Hi ${name || 'there'},`,
       '',
-      'We received a request to reset your WarrantyVault password.',
+      'We received a request to reset your PramaanVault password.',
       `Open this link within 1 hour to choose a new password: ${resetUrl}`,
       '',
       'If you did not request this, you can safely ignore this email.',
     ].join('\n'),
     html: `
       <div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:0 auto;padding:28px;color:#172033">
-        <h2 style="margin:0 0 12px;color:#4f46e5">WarrantyVault</h2>
+        <h2 style="margin:0 0 12px;color:#4f46e5">PramaanVault</h2>
         <p style="margin:0 0 14px">Hi ${name || 'there'},</p>
-        <p style="margin:0 0 18px">We received a request to reset your WarrantyVault password.</p>
+        <p style="margin:0 0 18px">We received a request to reset your PramaanVault password.</p>
         <p style="margin:0 0 22px">
           <a href="${resetUrl}" style="display:inline-block;background:#6366f1;color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:600">
             Reset password
@@ -135,24 +135,29 @@ export async function sendWarrantyReminderEmail({ to, name, product }) {
     : days === 9 ? 'in 1 week and 2 days'
     : `in ${days} days`;
 
+  const isCert = product.recordType === 'certificate';
   const subject = days === 0
-    ? `Warranty expires today: ${product.name}`
-    : `Warranty expires ${when}: ${product.name}`;
+    ? `${isCert ? 'Certificate' : 'Warranty'} expires today: ${product.name}`
+    : `${isCert ? 'Certificate' : 'Warranty'} expires ${when}: ${product.name}`;
 
   const lines = [
     `Hi ${name || 'there'},`,
     '',
-    `This is a reminder that your product warranty is expiring ${when}.`,
+    isCert
+      ? `This is a reminder that your certificate is expiring ${when}.`
+      : `This is a reminder that your product warranty is expiring ${when}.`,
     '',
-    `Product: ${product.name}`,
-    product.brand ? `Brand: ${product.brand}` : null,
+    `${isCert ? 'Certificate' : 'Product'}: ${product.name}`,
+    product.brand ? `${isCert ? 'Issuing authority' : 'Brand'}: ${product.brand}` : null,
     product.category ? `Category: ${product.category}` : null,
-    `Warranty ends: ${product.expiryDate}`,
+    `${isCert ? 'Valid until' : 'Warranty ends'}: ${product.expiryDate}`,
     `Time left: ${product.label || when}`,
     '',
-    'If you need service or a claim, keep your bill handy and contact the seller/manufacturer before it expires.',
+    isCert
+      ? 'Keep your certificate scan handy and renew it before it expires if needed.'
+      : 'If you need service or a claim, keep your bill handy and contact the seller/manufacturer before it expires.',
     '',
-    '— WarrantyVault',
+    '— PramaanVault',
   ].filter((l) => l !== null);
 
   const result = await sendMail({
@@ -161,23 +166,24 @@ export async function sendWarrantyReminderEmail({ to, name, product }) {
     text: lines.join('\n'),
     html: `
       <div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;padding:28px;color:#172033">
-        <h2 style="margin:0 0 6px;color:#4f46e5">WarrantyVault</h2>
-        <p style="margin:0 0 18px;color:#64748b;font-size:13px">Warranty expiry reminder</p>
+        <h2 style="margin:0 0 6px;color:#4f46e5">PramaanVault</h2>
+        <p style="margin:0 0 18px;color:#64748b;font-size:13px">${isCert ? 'Certificate expiry reminder' : 'Warranty expiry reminder'}</p>
         <p style="margin:0 0 14px">Hi ${name || 'there'},</p>
-        <p style="margin:0 0 18px">Your product warranty is expiring <strong style="color:#b45309">${when}</strong>.</p>
+        <p style="margin:0 0 18px">Your ${isCert ? 'certificate is' : 'product warranty is'} expiring <strong style="color:#b45309">${when}</strong>.</p>
         <div style="background:#f8fafc;border:1px solid #e5e9f2;border-radius:12px;padding:16px 18px;margin:0 0 18px">
           <p style="margin:0 0 6px;font-size:16px;font-weight:700;color:#172033">${product.name}</p>
-          ${product.brand ? `<p style="margin:0 0 4px;color:#475569;font-size:13px">Brand: ${product.brand}</p>` : ''}
+          ${product.brand ? `<p style="margin:0 0 4px;color:#475569;font-size:13px">${isCert ? 'Issuing authority' : 'Brand'}: ${product.brand}</p>` : ''}
           ${product.category ? `<p style="margin:0 0 4px;color:#475569;font-size:13px">Category: ${product.category}</p>` : ''}
-          <p style="margin:0 0 4px;color:#475569;font-size:13px">Warranty ends: <strong style="color:#172033">${product.expiryDate}</strong></p>
+          <p style="margin:0 0 4px;color:#475569;font-size:13px">${isCert ? 'Valid until' : 'Warranty ends'}: <strong style="color:#172033">${product.expiryDate}</strong></p>
           <p style="margin:0;color:#b45309;font-size:13px;font-weight:600">Time left: ${product.label || when}</p>
         </div>
-        <p style="margin:0 0 8px;color:#475569;font-size:13px">If you need service or a claim, keep your bill handy and contact the seller or manufacturer before the warranty ends.</p>
+        <p style="margin:0 0 8px;color:#475569;font-size:13px">${isCert ? 'Keep your certificate scan handy and renew it before it expires if needed.' : 'If you need service or a claim, keep your bill handy and contact the seller or manufacturer before the warranty ends.'}</p>
         <hr style="border:none;border-top:1px solid #e7ebf2;margin:22px 0" />
-        <p style="margin:0;color:#8792a6;font-size:12px">You’re receiving this because expiry reminders are enabled in your WarrantyVault account.</p>
+        <p style="margin:0;color:#8792a6;font-size:12px">You’re receiving this because expiry reminders are enabled in your PramaanVault account.</p>
       </div>
     `,
   });
 
   return result;
 }
+

@@ -1,7 +1,7 @@
-# WarrantyVault - Bill & Warranty Tracker (MERN)
+# PramaanVault - Bill & Warranty Tracker (MERN)
 
-WarrantyVault is a full-stack MERN application that keeps purchase bills and warranty
-countdowns together in one private place. It tracks expiry dates, shows colour-coded
+PramaanVault is a full-stack MERN application that keeps purchase bills, warranties and
+certificates together in one private place. It tracks expiry dates, shows colour-coded
 status alerts, and emails reminders before coverage ends.
 
 ## Features
@@ -9,9 +9,14 @@ status alerts, and emails reminders before coverage ends.
 ### User app
 - Register, sign in, sign out, forgot password and reset password (HTTP-only JWT cookie + bcrypt).
 - Private vaults: each user only sees their own products.
-- Add / edit / delete products with purchase date, warranty period (days / months / years),
-  category, store, amount, notes and a bill photo.
-- Bill images are resized in the browser, uploaded through Multer and stored on the API server.
+- Add / edit / delete products **or certificates** (switch record type in the form) with
+  issue/purchase date, validity/warranty period (days / months / years), category,
+  issuing authority/brand, store, fee/amount, notes and a photo or scan.
+- Dedicated Certificates view, certificate-specific detail labels and expiry reminders.
+- Change your profile photo and display name anytime from Profile & reminders (top-right
+  avatar or settings icon); photos are uploaded through Multer and stored on the API server.
+- Responsive layout tuned for phones from 360px to 480px wide, with light, dark and system themes.
+- Bill and certificate images are resized in the browser, uploaded through Multer and stored on the API server.
 - Warranty status: valid (green), expiring soon within 60 days (amber), expired (red),
   with a per-product coverage progress bar.
 - Dashboard with summary cards, expiry timeline, warranty-health donut, "needs attention"
@@ -21,7 +26,7 @@ status alerts, and emails reminders before coverage ends.
   The backend checks on startup and every 6 hours.
 
 ### Hidden admin portal
-- Open it by **double-clicking the WarrantyVault logo on the sign-in page**, or visit `/admin`.
+- Open it by **double-clicking the PramaanVault logo on the sign-in page**, or visit `/admin`.
 - Separate admin sign-in that only accepts accounts with `role: "admin"`.
 - Overview: user / product / admin / suspension counts, warranty health, tracked value,
   categories, system configuration, newest users and recent admin actions.
@@ -78,7 +83,7 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 
 1. Make sure the backend is running.
 2. Open the sign-in page (`http://localhost:5173`).
-3. **Double-click the WarrantyVault logo** in the left panel (or the small logo on mobile).
+3. **Double-click the PramaanVault logo** in the left panel (or the small logo on mobile).
 4. Sign in with the admin credentials from `server/.env`.
 
 On startup the API calls `ensureAdminAccount()`:
@@ -90,7 +95,7 @@ On startup the API calls `ensureAdminAccount()`:
 Default local credentials (change them before deploying):
 
 ```text
-Email:    admin@warrantyvault.app
+Email:    admin@PramaanVault.app
 Password: Admin@12345
 ```
 
@@ -109,32 +114,32 @@ Security notes:
 
 ```text
 .
-├── index.html
-├── server.js                 # root entry: loads server/.env, starts the API
-├── package.json              # frontend scripts (dev, build, preview, dev:all)
-├── vite.config.js            # Vite dev server + /api and /uploads proxy
-├── vercel.json               # SPA rewrite for Vercel (split deploy)
-├── render.yaml               # Render blueprint (split deploy)
-├── docs/
-│   ├── PROJECT_PLAN.md       # idea, users, requirements, workflow (rubric 1)
-│   ├── DEPLOYMENT.md         # Render / Atlas / Vercel steps
-│   └── ADMIN.md              # admin portal guide
-├── src/                      # React app
-│   ├── Root.jsx              # auth gate + /admin + /reset-password routes
-│   ├── App.jsx               # signed-in dashboard shell
-│   ├── pages/                # auth pages + AdminPage.jsx
-│   ├── components/           # dashboard, product UI, modals, settings
-│   ├── context/              # AuthContext + WarrantyContext
-│   ├── services/api.js       # fetch wrapper + admin API
-│   └── styles.css            # design system + admin styles
-└── server/                   # Express API
-    ├── src/index.js          # app setup, CORS, static SPA, startup
-    ├── src/models/           # User, Product, AuditLog
-    ├── src/routes/           # auth, products, uploads, admin
-    ├── src/middleware/auth.js# JWT cookie, requireAuth, requireAdmin
-    ├── src/adminBootstrap.js # ensure the admin account exists
-    ├── src/reminders.js      # expiry reminder scheduler
-    └── uploads/              # uploaded bill images (gitignored)
+â”œâ”€â”€ index.html
+â”œâ”€â”€ server.js                 # root entry: loads server/.env, starts the API
+â”œâ”€â”€ package.json              # frontend scripts (dev, build, preview, dev:all)
+â”œâ”€â”€ vite.config.js            # Vite dev server + /api and /uploads proxy
+â”œâ”€â”€ vercel.json               # SPA rewrite for Vercel (split deploy)
+â”œâ”€â”€ render.yaml               # Render blueprint (split deploy)
+â”œâ”€â”€ docs/
+â”‚   â”œâ”€â”€ PROJECT_PLAN.md       # idea, users, requirements, workflow (rubric 1)
+â”‚   â”œâ”€â”€ DEPLOYMENT.md         # Render / Atlas / Vercel steps
+â”‚   â””â”€â”€ ADMIN.md              # admin portal guide
+â”œâ”€â”€ src/                      # React app
+â”‚   â”œâ”€â”€ Root.jsx              # auth gate + /admin + /reset-password routes
+â”‚   â”œâ”€â”€ App.jsx               # signed-in dashboard shell
+â”‚   â”œâ”€â”€ pages/                # auth pages + AdminPage.jsx
+â”‚   â”œâ”€â”€ components/           # dashboard, product UI, modals, settings
+â”‚   â”œâ”€â”€ context/              # AuthContext + WarrantyContext
+â”‚   â”œâ”€â”€ services/api.js       # fetch wrapper + admin API
+â”‚   â””â”€â”€ styles.css            # design system + admin styles
+â””â”€â”€ server/                   # Express API
+    â”œâ”€â”€ src/index.js          # app setup, CORS, static SPA, startup
+    â”œâ”€â”€ src/models/           # User, Product, AuditLog
+    â”œâ”€â”€ src/routes/           # auth, products, uploads, admin
+    â”œâ”€â”€ src/middleware/auth.js# JWT cookie, requireAuth, requireAdmin
+    â”œâ”€â”€ src/adminBootstrap.js # ensure the admin account exists
+    â”œâ”€â”€ src/reminders.js      # expiry reminder scheduler
+    â””â”€â”€ uploads/              # uploaded bill images (gitignored)
 ```
 
 ## API Overview
@@ -246,3 +251,4 @@ variables and change the default admin credentials.
 - `docs/PROJECT_PLAN.md` - planning / prototype artifact
 - `docs/DEPLOYMENT.md` - deployment guide
 - `docs/ADMIN.md` - hidden admin portal guide
+

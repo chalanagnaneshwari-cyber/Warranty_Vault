@@ -1,7 +1,7 @@
-# WarrantyVault — Project Planning (Expo)
+# PramaanVault — Project Planning (Expo)
 
 ## 1. Project Idea
-**WarrantyVault** is a full-stack web app that stores product purchase bills and tracks warranty expiry dates in one place. It helps users avoid losing warranty benefits by showing clear status alerts and sending email reminders before expiry.
+**PramaanVault** is a full-stack web app that stores product purchase bills and tracks warranty expiry dates in one place. It helps users avoid losing warranty benefits by showing clear status alerts and sending email reminders before expiry.
 
 ## 2. Problem Identification
 - Purchase bills/receipts are often lost (paper, WhatsApp, email, gallery).

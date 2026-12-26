@@ -7,8 +7,11 @@ export const CATEGORIES = [
   'Furniture',
   'Automotive',
   'Fashion',
+  'Certificates',
   'Other',
 ];
+
+export const RECORD_TYPES = ['product', 'certificate'];
 
 export const WARRANTY_UNITS = ['days', 'months', 'years'];
 export const SERVICE_TYPES = ['repair', 'service', 'inspection', 'replacement', 'other'];
@@ -55,6 +58,13 @@ const productSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
       required: true,
+      index: true,
+    },
+    // "product" (default) or "certificate" (extra certificates option).
+    recordType: {
+      type: String,
+      enum: RECORD_TYPES,
+      default: 'product',
       index: true,
     },
     name: {
@@ -143,5 +153,6 @@ const productSchema = new mongoose.Schema(
 );
 
 productSchema.index({ owner: 1, createdAt: -1 });
+productSchema.index({ owner: 1, recordType: 1, createdAt: -1 });
 
 export const Product = mongoose.model('Product', productSchema);

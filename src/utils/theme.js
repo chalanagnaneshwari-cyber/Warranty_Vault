@@ -1,4 +1,4 @@
-﻿const KEY = 'wv-theme';
+const KEY = 'wv-theme';
 export const THEMES = ['light', 'dark', 'system'];
 
 export function getStoredTheme() {

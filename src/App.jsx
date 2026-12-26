@@ -40,7 +40,8 @@ export default function App() {
   const visibleItems = useMemo(() => {
     let list = items;
 
-    if (view === 'expiring') list = list.filter((item) => item.status === 'soon');
+    if (view === 'certificates') list = list.filter((item) => item.recordType === 'certificate');
+    else if (view === 'expiring') list = list.filter((item) => item.status === 'soon');
     else if (view === 'expired') list = list.filter((item) => item.status === 'expired');
     else if (status !== 'all') list = list.filter((item) => item.status === status);
 
@@ -64,7 +65,7 @@ export default function App() {
             <LoaderCircle size={27} className="spin" />
           </div>
           <h1>Opening your vault</h1>
-          <p>Connecting to the WarrantyVault API…</p>
+          <p>Connecting to the PramaanVault API…</p>
         </div>
       </div>
     );
@@ -121,7 +122,10 @@ export default function App() {
     setView('products');
   };
 
-  const openAdd = () => setFormMode({ type: 'new' });
+  const openAdd = () => setFormMode({
+    type: 'new',
+    defaultType: view === 'certificates' ? 'certificate' : 'product',
+  });
 
   const openEdit = (product) => {
     setDetailId(null);
@@ -180,6 +184,7 @@ export default function App() {
             <Dashboard
               onOpenProduct={(product) => setDetailId(product.id)}
               onGoToProducts={() => changeView('products')}
+              onGoToCertificates={() => changeView('certificates')}
             />
           ) : (
             <ProductList
@@ -203,8 +208,9 @@ export default function App() {
 
       {formMode && (
         <ProductFormModal
-          key={formMode.type === 'edit' ? formMode.product.id : 'new'}
+          key={formMode.type === 'edit' ? formMode.product.id : `new-${formMode.defaultType || 'product'}`}
           product={formMode.type === 'edit' ? formMode.product : null}
+          defaultType={formMode.defaultType || 'product'}
           onClose={() => setFormMode(null)}
         />
       )}
@@ -234,3 +240,4 @@ export default function App() {
     </div>
   );
 }
+

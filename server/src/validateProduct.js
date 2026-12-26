@@ -1,4 +1,4 @@
-import { CATEGORIES, WARRANTY_UNITS, SERVICE_TYPES } from './models/Product.js';
+import { CATEGORIES, WARRANTY_UNITS, SERVICE_TYPES, RECORD_TYPES } from './models/Product.js';
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -35,6 +35,12 @@ export function validateProductInput(body = {}, { partial = false } = {}) {
     const brand = typeof body.brand === 'string' ? body.brand.trim() : '';
     if (brand.length > 80) errors.brand = 'Brand is too long.';
     else data.brand = brand;
+  }
+
+  if (has('recordType') || !partial) {
+    const type = body.recordType ?? 'product';
+    if (!RECORD_TYPES.includes(type)) errors.recordType = 'Choose a valid record type.';
+    else data.recordType = type;
   }
 
   if (want('category')) {
@@ -153,3 +159,4 @@ export function validateServiceInput(body = {}, { partial = false } = {}) {
 
   return { data, errors, valid: Object.keys(errors).length === 0 };
 }
+

@@ -12,7 +12,7 @@ export function getJwtSecret() {
     console.warn('[auth] JWT_SECRET is not set. Using an insecure development secret.');
     warnedAboutSecret = true;
   }
-  return 'warrantyvault-development-secret-change-me';
+  return 'PramaanVault-development-secret-change-me';
 }
 
 export function signAuthToken(user) {
@@ -88,3 +88,4 @@ export async function resolveUser(req) {
 
   return user;
 }
+

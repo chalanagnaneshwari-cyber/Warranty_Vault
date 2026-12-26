@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import {
   BellRing, ReceiptText, ShieldCheck, Sparkles,
@@ -13,7 +13,7 @@ function Brand() {
         <ShieldCheck size={22} strokeWidth={2.2} />
       </span>
       <span className="auth-brand-text">
-        <strong>WarrantyVault</strong>
+        <strong>PramaanVault</strong>
         <small>Bills &amp; warranties, together</small>
       </span>
     </>
@@ -29,7 +29,7 @@ export default function AuthLayout({
         <Link
           to="/"
           className="auth-brand"
-          aria-label="WarrantyVault home"
+          aria-label="PramaanVault home"
           onClick={onBrandDoubleClick ? (event) => event.preventDefault() : undefined}
           onDoubleClick={onBrandDoubleClick}
         >
@@ -37,11 +37,11 @@ export default function AuthLayout({
         </Link>
 
         <div className="auth-hero">
-          <span className="auth-eyebrow"><Sparkles size={14} /> Your personal warranty vault</span>
+          <span className="auth-eyebrow"><Sparkles size={14} /> Your personal Pramaan vault</span>
           <h1>Every bill. Every warranty. One calm place.</h1>
           <p>
             Stop digging through email and drawers right before a repair.
-            WarrantyVault keeps receipts and coverage countdowns side by side.
+            PramaanVault keeps receipts and coverage countdowns side by side.
           </p>
 
           <ul className="auth-points">
@@ -86,5 +86,6 @@ export default function AuthLayout({
     </div>
   );
 }
+
 
 
