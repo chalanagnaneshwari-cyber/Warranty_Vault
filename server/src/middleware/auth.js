@@ -23,12 +23,26 @@ export function signAuthToken(user) {
   );
 }
 
-export function authCookieOptions(maxAge) {
+export function authCookieOptions(maxAge, req = null) {
   // For cross-site deployments (Vercel frontend + Render backend), browsers require
   // SameSite=None and Secure. Local dev defaults to lax/non-secure.
   const secure = process.env.COOKIE_SECURE === 'true'
     || (process.env.COOKIE_SECURE !== 'false' && process.env.NODE_ENV === 'production');
-  const sameSite = process.env.COOKIE_SAMESITE || (secure ? 'none' : 'lax');
+
+  // Detect a cross-site browser request (e.g. Vercel app calling a Render API).
+  // Even if an old COOKIE_SAMESITE=lax env var is still set on the host, upgrade to
+  // "none" for HTTPS cross-site logins so the session cookie is actually sent.
+  let crossSite = false;
+  if (secure && req?.headers?.origin) {
+    const host = req.headers['x-forwarded-host'] || req.headers.host;
+    try {
+      crossSite = Boolean(host) && new URL(req.headers.origin).host !== host;
+    } catch {
+      crossSite = false;
+    }
+  }
+
+  const sameSite = crossSite ? 'none' : (process.env.COOKIE_SAMESITE || (secure ? 'none' : 'lax'));
   const options = {
     httpOnly: true,
     sameSite,
@@ -58,9 +72,9 @@ export const requireAdmin = asyncHandler(async (req, _res, next) => {
 });
 
 /** Issues the HTTP-only session cookie for a user (used by auth + admin login). */
-export function setAuthCookie(res, user) {
+export function setAuthCookie(res, user, req = null) {
   const maxAge = 7 * 24 * 60 * 60 * 1000;
-  res.cookie(AUTH_COOKIE, signAuthToken(user), authCookieOptions(maxAge));
+  res.cookie(AUTH_COOKIE, signAuthToken(user), authCookieOptions(maxAge, req));
 }
 
 /** Returns the signed-in user, or null when there is no valid session. */

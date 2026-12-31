@@ -25,10 +25,21 @@ const RESET_GENERIC = {
   message: 'If an account exists for that email, a reset link has been sent.',
 };
 
-// Generous limits that still stop brute-force loops.
+// Generous limits that still stop brute-force loops. Multiple users on one shared
+// network (campus/office Wi-Fi or mobile carrier NAT) must not lock each other out.
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 50,
+  limit: 120,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { error: 'Too many attempts. Please try again in a few minutes.' },
+});
+
+// Successful sign-ins do not consume the brute-force budget.
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 100,
+  skipSuccessfulRequests: true,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: { error: 'Too many attempts. Please try again in a few minutes.' },
@@ -57,8 +68,8 @@ function hashResetToken(token) {
   return crypto.createHash('sha256').update(token).digest('hex');
 }
 
-function setAuthCookie(res, user) {
-  res.cookie(AUTH_COOKIE, signAuthToken(user), authCookieOptions(SESSION_MS));
+function setAuthCookie(res, user, req) {
+  res.cookie(AUTH_COOKIE, signAuthToken(user), authCookieOptions(SESSION_MS, req));
 }
 
 function exposeResetLink() {
@@ -107,12 +118,12 @@ router.post('/register', authLimiter, asyncHandler(async (req, res) => {
     await seedSamplesForUser(user._id);
   }
 
-  setAuthCookie(res, user);
+  setAuthCookie(res, user, req);
   res.status(201).json({ user });
 }));
 
 // POST /api/auth/login
-router.post('/login', authLimiter, asyncHandler(async (req, res) => {
+router.post('/login', loginLimiter, asyncHandler(async (req, res) => {
   const email = normalizeEmail(req.body?.email);
   const password = req.body?.password;
 
@@ -133,7 +144,7 @@ router.post('/login', authLimiter, asyncHandler(async (req, res) => {
   user.lastLoginAt = new Date();
   await user.save();
 
-  setAuthCookie(res, user);
+  setAuthCookie(res, user, req);
   res.json({ user });
 }));
 
@@ -337,7 +348,7 @@ router.post('/reset-password', authLimiter, asyncHandler(async (req, res) => {
   await user.save();
 
   // Sign the user in with a fresh token after a successful reset.
-  setAuthCookie(res, user);
+  setAuthCookie(res, user, req);
   res.json({ message: 'Password updated. You are now signed in.', user });
 }));
 

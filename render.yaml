@@ -27,7 +27,7 @@ services:
         value: "true"
 
       - key: COOKIE_SAMESITE
-        value: lax
+        value: none
 
       - key: SEED_SAMPLES
         value: "false"

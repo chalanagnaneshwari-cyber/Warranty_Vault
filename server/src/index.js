@@ -12,7 +12,7 @@ import productsRouter from './routes/products.js';
 import uploadsRouter from './routes/uploads.js';
 import adminRouter from './routes/admin.js';
 import { ensureAdminAccount } from './adminBootstrap.js';
-import { requireAuth } from './middleware/auth.js';
+import { authCookieOptions, requireAuth } from './middleware/auth.js';
 import { UPLOAD_DIR } from './uploads.js';
 import { errorHandler, notFound } from './errors.js';
 import { startReminderScheduler } from './reminders.js';
@@ -30,10 +30,10 @@ if (process.env.NODE_ENV === 'production') {
   app.set('trust proxy', 1);
 }
 
-const envOrigins = process.env.CORS_ORIGIN
-  ? process.env.CORS_ORIGIN.split(',').map((origin) => origin.trim()).filter(Boolean)
-  : [];
-const allowedOrigins = envOrigins.length ? envOrigins : true;
+const envOrigins = [process.env.CORS_ORIGIN, process.env.CLIENT_URL]
+  .filter(Boolean)
+  .flatMap((value) => value.split(',').map((origin) => origin.trim()).filter(Boolean));
+const allowedOrigins = envOrigins.length ? [...new Set(envOrigins)] : true;
 
 function isDevLoopback(origin) {
   if (process.env.NODE_ENV === 'production') return false;
@@ -70,12 +70,14 @@ app.use('/uploads', requireAuth, express.static(UPLOAD_DIR, {
   fallthrough: false,
 }));
 
-app.get('/api/health', (_req, res) => {
+app.get('/api/health', (req, res) => {
+  const policy = authCookieOptions(undefined, req);
   res.json({
     status: 'ok',
     service: 'PramaanVault-api',
     database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
     uptime: Math.round(process.uptime()),
+    cookie: { secure: policy.secure, sameSite: policy.sameSite },
   });
 });
 

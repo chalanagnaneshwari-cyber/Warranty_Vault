@@ -37,9 +37,10 @@ Configure these privately in Render:
 | MONGODB_URI | MongoDB Atlas connection string |
 | JWT_SECRET | Strong generated secret |
 | PORT | 5000 |
-| CLIENT_URL | Your Render application URL |
+| CLIENT_URL | Your frontend URL (e.g. `https://your-app.vercel.app`, or your Render URL for single-service hosting) |
+| CORS_ORIGIN | Same frontend URL(s) as `CLIENT_URL`, comma separated |
 | COOKIE_SECURE | true |
-| COOKIE_SAMESITE | lax |
+| COOKIE_SAMESITE | `none` for split frontend/backend domains (Vercel + Render); `lax` only when both are on the exact same domain |
 | SEED_SAMPLES | false |
 | SHOW_RESET_LINK | false |
 | REMINDERS_ENABLED | true |
@@ -70,7 +71,26 @@ Open:
 
 `https://your-app.onrender.com/api/health`
 
-Confirm that the service and database are healthy.
+Confirm that the service and database are healthy. The response also includes
+`cookie: { secure, sameSite }`; for a Vercel frontend calling this Render API it
+must show `"secure": true, "sameSite": "none"`.
+
+### Users can register but cannot sign in / log out immediately
+This happens when the frontend and API are on different domains and the session
+cookie is sent with `SameSite=Lax`. Chrome blocks that cookie on cross-site API
+calls, so every user except someone opening the Render URL directly gets signed
+out right away.
+
+Fix on Render (Environment settings → edit and redeploy):
+- `COOKIE_SAMESITE=none`
+- `COOKIE_SECURE=true`
+- `CLIENT_URL` and `CORS_ORIGIN` set to your exact Vercel URL (no trailing slash)
+- `JWT_SECRET` set to a fixed long random value — do **not** regenerate it on every
+  deploy, or every existing session becomes invalid.
+
+If Chrome still denies third-party cookies (strict tracking protection or
+incognito), users need to allow third-party cookies for the API domain, or allow
+Chrome's "Related Website Sets"/first-party storage partitioning defaults.
 
 Test:
 - User registration and login.

@@ -22,7 +22,8 @@ const SOON_DAYS = 60;
 
 const adminLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 30,
+  limit: 60,
+  skipSuccessfulRequests: true,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: { error: 'Too many admin attempts. Please try again in a few minutes.' },
@@ -115,7 +116,7 @@ router.post('/login', adminLimiter, asyncHandler(async (req, res) => {
 
   user.lastLoginAt = new Date();
   await user.save();
-  setAuthCookie(res, user);
+  setAuthCookie(res, user, req);
   await logAdminAction(user, 'admin.login', 'system', user._id, 'Signed in to the admin portal');
 
   res.json({ admin: adminUserSummary(user) });
