@@ -72,6 +72,12 @@ function setAuthCookie(res, user, req) {
   res.cookie(AUTH_COOKIE, signAuthToken(user), authCookieOptions(SESSION_MS, req));
 }
 
+function authPayload(user, req) {
+  // Token is returned so clients that cannot store third-party cookies (some
+  // mobile PWAs / strict tracking protection) can authenticate via Authorization.
+  return { user, token: signAuthToken(user) };
+}
+
 function exposeResetLink() {
   return process.env.SHOW_RESET_LINK === 'true';
 }
@@ -119,7 +125,7 @@ router.post('/register', authLimiter, asyncHandler(async (req, res) => {
   }
 
   setAuthCookie(res, user, req);
-  res.status(201).json({ user });
+  res.status(201).json(authPayload(user, req));
 }));
 
 // POST /api/auth/login
@@ -145,7 +151,7 @@ router.post('/login', loginLimiter, asyncHandler(async (req, res) => {
   await user.save();
 
   setAuthCookie(res, user, req);
-  res.json({ user });
+  res.json(authPayload(user, req));
 }));
 
 // POST /api/auth/logout
@@ -349,7 +355,7 @@ router.post('/reset-password', authLimiter, asyncHandler(async (req, res) => {
 
   // Sign the user in with a fresh token after a successful reset.
   setAuthCookie(res, user, req);
-  res.json({ message: 'Password updated. You are now signed in.', user });
+  res.json({ message: 'Password updated. You are now signed in.', ...authPayload(user, req) });
 }));
 
 export default router;

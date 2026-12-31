@@ -81,7 +81,10 @@ export function setAuthCookie(res, user, req = null) {
 export async function resolveUser(req) {
   const header = req.headers.authorization || '';
   const bearer = header.startsWith('Bearer ') ? header.slice(7).trim() : null;
-  const token = req.cookies?.[AUTH_COOKIE] || bearer;
+  // Query token is a fallback for cases where browsers block third-party cookies
+  // (e.g. installed PWA on a different site) and for <img>/download requests.
+  const queryToken = typeof req.query?.token === 'string' ? req.query.token.trim() : null;
+  const token = req.cookies?.[AUTH_COOKIE] || bearer || queryToken;
 
   if (!token) return null;
 

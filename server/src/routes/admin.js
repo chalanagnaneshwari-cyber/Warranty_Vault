@@ -119,7 +119,7 @@ router.post('/login', adminLimiter, asyncHandler(async (req, res) => {
   setAuthCookie(res, user, req);
   await logAdminAction(user, 'admin.login', 'system', user._id, 'Signed in to the admin portal');
 
-  res.json({ admin: adminUserSummary(user) });
+  res.json({ admin: adminUserSummary(user), token: signAuthToken(user) });
 }));
 
 // POST /api/admin/logout
