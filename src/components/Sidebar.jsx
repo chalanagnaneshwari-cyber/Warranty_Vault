@@ -10,6 +10,8 @@ import {
   Trash2,
 } from 'lucide-react';
 
+const logoUrl = `${import.meta.env.BASE_URL}logo.png`;
+
 const NAV_ITEMS = [
   { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { key: 'products', label: 'All products', icon: PackageOpen, countKey: 'total' },
@@ -22,8 +24,8 @@ export default function Sidebar({ view, setView, stats, onAdd, onClear }) {
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
-        <div className="brand-mark">
-          <ShieldCheck size={22} strokeWidth={2.2} />
+        <div className="brand-mark logo-mark">
+          <img src={logoUrl} alt="PramaanVault logo" />
         </div>
         <div>
           <div className="brand-name">PramaanVault</div>

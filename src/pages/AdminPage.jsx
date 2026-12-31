@@ -10,6 +10,8 @@ import ThemeToggle from '../components/ThemeToggle.jsx';
 import { isEmail, passwordProblem } from '../utils/validation.js';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 
+const logoUrl = `${import.meta.env.BASE_URL}logo.png`;
+
 const TABS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'users', label: 'Users', icon: Users },
@@ -90,7 +92,7 @@ function AdminLogin({ onSignedIn }) {
       <div className="admin-login-card">
         <div className="admin-login-theme"><ThemeToggle compact /></div>
         <div className="admin-login-brand">
-          <span className="brand-mark"><ShieldCheck size={22} strokeWidth={2.2} /></span>
+          <span className="brand-mark logo-mark"><img src={logoUrl} alt="PramaanVault logo" /></span>
           <span>
             <strong>PramaanVault</strong>
             <small>Admin Console</small>
@@ -963,7 +965,7 @@ export default function AdminPage() {
     <div className="admin-shell">
       <aside className="admin-sidebar">
         <div className="admin-sidebar-brand">
-          <span className="brand-mark"><ShieldCheck size={20} strokeWidth={2.2} /></span>
+          <span className="brand-mark logo-mark"><img src={logoUrl} alt="PramaanVault logo" /></span>
           <span>
             <strong>PramaanVault</strong>
             <small>Admin console</small>

@@ -6,11 +6,13 @@ import {
 import SiteFooter from '../components/SiteFooter.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
 
+const logoUrl = `${import.meta.env.BASE_URL}logo.png`;
+
 function Brand() {
   return (
     <>
-      <span className="brand-mark">
-        <ShieldCheck size={22} strokeWidth={2.2} />
+      <span className="brand-mark logo-mark">
+        <img src={logoUrl} alt="PramaanVault logo" />
       </span>
       <span className="auth-brand-text">
         <strong>PramaanVault</strong>

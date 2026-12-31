@@ -8,7 +8,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico'],
+      includeAssets: ['favicon.png', 'logo.png'],
       manifest: {
         name: 'PramaanVault',
         short_name: 'PramaanVault',
